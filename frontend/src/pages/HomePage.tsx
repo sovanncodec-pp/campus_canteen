@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Artwork } from '../components/Artwork';
+import { AuthForm, type AuthMode } from '../components/AuthForm';
 import { Icon } from '../components/Icon';
 import { Modal } from '../components/Modal';
 import { ProductCard } from '../components/ProductCard';
@@ -38,6 +39,9 @@ export function HomePage({ onNavigateAdmin }: { onNavigateAdmin?: () => void }) 
     setNotice,
     refreshSession,
     signIn,
+    signInEmail,
+    signUpEmail,
+    resetPassword,
     signOutUser,
     setCartQuantity,
     toggleFavorite,
@@ -46,6 +50,7 @@ export function HomePage({ onNavigateAdmin }: { onNavigateAdmin?: () => void }) 
   } = useCanteen();
 
   const [panel, setPanel] = useState<PanelType | null>(null);
+  const [authMode, setAuthMode] = useState<AuthMode>('signin');
   const [dark, setDark] = useState(false);
   const [kh, setKh] = useState(false);
   const [mode, setMode] = useState<FulfillmentMode>('pickup');
@@ -128,10 +133,9 @@ export function HomePage({ onNavigateAdmin }: { onNavigateAdmin?: () => void }) 
     }
   };
 
-  const handleSignIn = async () => {
+  const finishAuthSuccess = async (ok: boolean) => {
+    if (!ok) return false;
     const queued = pending.current;
-    const ok = await signIn();
-    if (!ok) return;
     pending.current = null;
     if (queued) {
       if (queued.action === 'cart') {
@@ -144,7 +148,19 @@ export function HomePage({ onNavigateAdmin }: { onNavigateAdmin?: () => void }) 
     } else {
       pickPanel(null);
     }
+    return true;
   };
+
+  const handleGoogleSignIn = async () => finishAuthSuccess(await signIn(kh));
+  const handleEmailSignIn = async (email: string, password: string) =>
+    finishAuthSuccess(await signInEmail(email, password, kh));
+  const handleEmailSignUp = async (input: {
+    name: string;
+    email: string;
+    password: string;
+    campusId?: string;
+  }) => finishAuthSuccess(await signUpEmail(input, kh));
+  const handleResetPassword = async (email: string) => resetPassword(email, kh);
 
   const handleSaveProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -281,6 +297,10 @@ export function HomePage({ onNavigateAdmin }: { onNavigateAdmin?: () => void }) 
       }}
       onResetHome={resetHome}
       onOpenPanel={pickPanel}
+      onOpenAuth={(nextMode) => {
+        setAuthMode(nextMode);
+        pickPanel('account');
+      }}
       onNavigateAdmin={onNavigateAdmin}
       notice={notice}
       errorBanner={!panel ? error : ''}
@@ -698,27 +718,26 @@ export function HomePage({ onNavigateAdmin }: { onNavigateAdmin?: () => void }) 
                   </div>
                 </>
               ) : (
-                <div className="space-y-3">
-                  <p className="text-sm">
-                    {pending.current
-                      ? T('Sign in to save your selection.', 'ចូលដើម្បីរក្សាទុកជម្រើស។')
+                <AuthForm
+                  key={authMode}
+                  initialMode={authMode}
+                  kh={kh}
+                  busy={busy}
+                  showCampusId
+                  prompt={
+                    pending.current
+                      ? T('Sign in or create an account to save your selection.', 'ចូល ឬបង្កើតគណនីដើម្បីរក្សាទុកជម្រើស។')
                       : cms.body(
                           'modals.account.signin_prompt',
-                          'Sign in with Google to save favorites, sync your cart, and place orders.',
-                          'ចូលប្រើដោយគណនី Google ដើម្បីរក្សាទុកចំណូលចិត្ត និងបញ្ជាទិញ។',
-                        )}
-                  </p>
-                  <button
-                    disabled={busy}
-                    className={`${uiClasses.goldButton} w-full`}
-                    onClick={() => void handleSignIn()}
-                  >
-                    <Icon name="user" size={17} />
-                    {busy
-                      ? T('Signing in…', 'កំពុងចូលប្រើ…')
-                      : T('Continue with Google', 'បន្តជាមួយ Google')}
-                  </button>
-                </div>
+                          'Sign in or create an account to save favorites, sync your cart, and place orders.',
+                          'ចូលប្រើ ឬបង្កើតគណនីដើម្បីរក្សាទុកចំណូលចិត្ត និងបញ្ជាទិញ។',
+                        )
+                  }
+                  onGoogle={handleGoogleSignIn}
+                  onEmailSignIn={handleEmailSignIn}
+                  onEmailSignUp={handleEmailSignUp}
+                  onResetPassword={handleResetPassword}
+                />
               )}
 
               <div className="flex flex-wrap gap-2 border-t border-[#e4dac8] pt-3 dark:border-white/15">

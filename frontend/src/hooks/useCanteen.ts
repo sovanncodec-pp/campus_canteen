@@ -8,7 +8,15 @@ import {
   updateCartItem,
   updateProfile,
 } from '../services/api';
-import { auth, logOut, signInWithGoogle } from '../services/firebase';
+import {
+  auth,
+  friendlyAuthError,
+  logOut,
+  requestPasswordReset,
+  signInWithEmail,
+  signInWithGoogle,
+  signUpWithEmail,
+} from '../services/firebase';
 import {
   EMPTY_SESSION,
   type FulfillmentMode,
@@ -74,7 +82,7 @@ export function useCanteen() {
     return unsubscribe;
   }, [refreshSession]);
 
-  const signIn = useCallback(async (): Promise<boolean> => {
+  const signIn = useCallback(async (kh = false): Promise<boolean> => {
     if (busy) return false;
     setBusy(true);
     setError('');
@@ -83,13 +91,83 @@ export function useCanteen() {
       await refreshSession();
       return true;
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : 'Unable to sign in.';
-      setError(message);
+      setError(friendlyAuthError(err, kh));
       return false;
     } finally {
       setBusy(false);
     }
   }, [busy, refreshSession]);
+
+  const signInEmail = useCallback(
+    async (email: string, password: string, kh = false): Promise<boolean> => {
+      if (busy) return false;
+      setBusy(true);
+      setError('');
+      try {
+        await signInWithEmail(email, password);
+        await refreshSession();
+        return true;
+      } catch (err: unknown) {
+        setError(friendlyAuthError(err, kh));
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, refreshSession],
+  );
+
+  const signUpEmail = useCallback(
+    async (
+      input: { name: string; email: string; password: string; campusId?: string },
+      kh = false,
+    ): Promise<boolean> => {
+      if (busy) return false;
+      setBusy(true);
+      setError('');
+      try {
+        await signUpWithEmail({
+          name: input.name,
+          email: input.email,
+          password: input.password,
+        });
+        if (input.campusId || input.name) {
+          const next = await updateProfile({
+            name: input.name,
+            campusId: input.campusId ?? '',
+          });
+          setSession(next);
+        } else {
+          await refreshSession();
+        }
+        return true;
+      } catch (err: unknown) {
+        setError(friendlyAuthError(err, kh));
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy, refreshSession],
+  );
+
+  const resetPassword = useCallback(
+    async (email: string, kh = false): Promise<boolean> => {
+      if (busy) return false;
+      setBusy(true);
+      setError('');
+      try {
+        await requestPasswordReset(email);
+        return true;
+      } catch (err: unknown) {
+        setError(friendlyAuthError(err, kh));
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [busy],
+  );
 
   const signOutUser = useCallback(async () => {
     if (busy) return;
@@ -205,6 +283,9 @@ export function useCanteen() {
     loadStore,
     refreshSession,
     signIn,
+    signInEmail,
+    signUpEmail,
+    resetPassword,
     signOutUser,
     setCartQuantity,
     toggleFavorite,

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
+import { AuthForm } from '../components/AuthForm';
 import { Icon } from '../components/Icon';
 import {
   createContentNodeApi,
@@ -12,10 +13,19 @@ import {
   saveCategoryApi,
   saveProductApi,
   updateAdminUserApi,
+  updateCashEnabledApi,
   updateContentNodeApi,
   updateOrderStatusApi,
 } from '../services/api';
-import { auth, logOut, signInWithGoogle } from '../services/firebase';
+import {
+  auth,
+  friendlyAuthError,
+  logOut,
+  requestPasswordReset,
+  signInWithEmail,
+  signInWithGoogle,
+  signUpWithEmail,
+} from '../services/firebase';
 import {
   formatMoney,
   uiClasses,
@@ -653,18 +663,77 @@ export function AdminPage({ onBackToStore }: { onBackToStore: () => void }) {
             Loading workspace…
           </div>
         ) : !firebaseUser ? (
-          <div className="glass-surface mx-auto mt-16 max-w-md rounded-[30px] p-8 text-center">
-            <h1 className="font-display text-2xl font-bold tracking-[-0.025em]">Admin Sign In</h1>
-            <p className="mt-2 text-sm text-[#5d5342] dark:text-[#ddd1bc]">
-              Sign in with your authorized Google administrator account to manage pages, hierarchy, menu items, and campus orders.
-            </p>
-            <button
-              className={`${uiClasses.goldButton} mt-6 w-full`}
-              onClick={() => void signInWithGoogle()}
-            >
-              <Icon name="user" size={17} />
-              Continue with Google
-            </button>
+          <div className="glass-surface mx-auto mt-12 max-w-md rounded-[30px] p-7 sm:p-8">
+            <h1 className="text-center font-display text-2xl font-bold tracking-[-0.025em]">
+              Admin Sign In
+            </h1>
+            {error && (
+              <p role="alert" className="mt-3 rounded-xl bg-[#f9e3de] px-3.5 py-2.5 text-sm text-[#752919]">
+                {error}
+              </p>
+            )}
+            <div className="mt-4">
+              <AuthForm
+                busy={busy}
+                prompt="Sign in with your authorized administrator account (or create an account) to manage pages, menu items, and campus orders."
+                onGoogle={async () => {
+                  setBusy(true);
+                  setError('');
+                  try {
+                    await signInWithGoogle();
+                    return true;
+                  } catch (err: unknown) {
+                    setError(friendlyAuthError(err));
+                    return false;
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+                onEmailSignIn={async (email, password) => {
+                  setBusy(true);
+                  setError('');
+                  try {
+                    await signInWithEmail(email, password);
+                    return true;
+                  } catch (err: unknown) {
+                    setError(friendlyAuthError(err));
+                    return false;
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+                onEmailSignUp={async (input) => {
+                  setBusy(true);
+                  setError('');
+                  try {
+                    await signUpWithEmail({
+                      name: input.name,
+                      email: input.email,
+                      password: input.password,
+                    });
+                    return true;
+                  } catch (err: unknown) {
+                    setError(friendlyAuthError(err));
+                    return false;
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+                onResetPassword={async (email) => {
+                  setBusy(true);
+                  setError('');
+                  try {
+                    await requestPasswordReset(email);
+                    return true;
+                  } catch (err: unknown) {
+                    setError(friendlyAuthError(err));
+                    return false;
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              />
+            </div>
           </div>
         ) : accessError ? (
           <div className="glass-surface mx-auto mt-16 max-w-lg rounded-[30px] p-8 text-center">
@@ -1476,11 +1545,44 @@ export function AdminPage({ onBackToStore }: { onBackToStore: () => void }) {
             {/* ================= CAMPUS LOCATIONS ================= */}
             {tab === 'locations' && (
               <section className="glass-surface rounded-[28px] p-5">
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-display text-xl font-bold">Pickup &amp; Delivery Points</h2>
-                  <button className={uiClasses.goldButton} onClick={() => openPointEditor(null)}>
-                    + Add Location
-                  </button>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#e4dac8]/70 pb-4 dark:border-white/12">
+                  <div>
+                    <h2 className="font-display text-xl font-bold">Pickup &amp; Delivery Points</h2>
+                    <p className="text-xs opacity-75">
+                      Control campus handover spots and cash ordering availability.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <label className="flex cursor-pointer items-center gap-2 rounded-2xl border border-white/70 bg-white/55 px-3.5 py-2 text-sm font-semibold dark:border-white/15 dark:bg-white/[0.08]">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-[#d8a740]"
+                        checked={data.cashEnabled ?? true}
+                        disabled={busy}
+                        onChange={(e) => {
+                          const next = e.target.checked;
+                          setBusy(true);
+                          void updateCashEnabledApi(next)
+                            .then(() => {
+                              setData((prev) => ({ ...prev, cashEnabled: next }));
+                              flash(next ? 'Cash ordering enabled.' : 'Cash ordering paused.');
+                            })
+                            .catch((err: unknown) =>
+                              setError(
+                                err instanceof Error
+                                  ? err.message
+                                  : 'Could not update cash setting.',
+                              ),
+                            )
+                            .finally(() => setBusy(false));
+                        }}
+                      />
+                      Cash at handover enabled
+                    </label>
+                    <button className={uiClasses.goldButton} onClick={() => openPointEditor(null)}>
+                      + Add Location
+                    </button>
+                  </div>
                 </div>
 
                 {editingPointId !== null && (

@@ -5,7 +5,10 @@ import express from 'express';
 import { mountBackendApi } from './backend/src/server.ts';
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
-const PORT = 3000;
+const PORT =
+  process.env['NODE_ENV'] === 'production' && process.env['PORT']
+    ? Number(process.env['PORT'])
+    : 3000;
 const HOST = '0.0.0.0';
 
 async function startServer() {

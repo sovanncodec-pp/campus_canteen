@@ -18,6 +18,7 @@ export function MainLayout({
   onExplore,
   onResetHome,
   onOpenPanel,
+  onOpenAuth,
   onNavigateAdmin,
   notice,
   errorBanner,
@@ -39,6 +40,7 @@ export function MainLayout({
   onExplore: () => void;
   onResetHome: () => void;
   onOpenPanel: (panel: PanelType) => void;
+  onOpenAuth?: (mode: 'signin' | 'signup') => void;
   onNavigateAdmin?: () => void;
   notice: string;
   errorBanner: string;
@@ -170,17 +172,37 @@ export function MainLayout({
                 </span>
               )}
             </button>
-            <button
-              className={`${uiClasses.iconButton} !border-[#ecd59a]/80 !bg-[#f3e3b8]/78 !text-[#4a3616]`}
-              aria-label="My account"
-              onClick={() => onOpenPanel('account')}
-            >
-              {userName ? (
+            {userName ? (
+              <button
+                className={`${uiClasses.iconButton} !border-[#ecd59a]/80 !bg-[#f3e3b8]/78 !text-[#4a3616]`}
+                aria-label="My account"
+                onClick={() => onOpenPanel('account')}
+              >
                 <span className="text-sm font-bold">{userName.slice(0, 2).toUpperCase()}</span>
-              ) : (
-                <Icon name="user" size={18} />
-              )}
-            </button>
+              </button>
+            ) : (
+              <>
+                <button
+                  className={`${uiClasses.lineButton} hidden !min-h-10 !px-3.5 md:inline-flex`}
+                  onClick={() => (onOpenAuth ? onOpenAuth('signin') : onOpenPanel('account'))}
+                >
+                  {kh ? 'ចូលប្រើ' : 'Sign in'}
+                </button>
+                <button
+                  className={`${uiClasses.goldButton} hidden !min-h-10 !px-3.5 md:inline-flex`}
+                  onClick={() => (onOpenAuth ? onOpenAuth('signup') : onOpenPanel('account'))}
+                >
+                  {kh ? 'បង្កើតគណនី' : 'Sign up'}
+                </button>
+                <button
+                  className={`${uiClasses.iconButton} !border-[#ecd59a]/80 !bg-[#f3e3b8]/78 !text-[#4a3616] md:hidden`}
+                  aria-label="Sign in or sign up"
+                  onClick={() => (onOpenAuth ? onOpenAuth('signin') : onOpenPanel('account'))}
+                >
+                  <Icon name="user" size={18} />
+                </button>
+              </>
+            )}
           </div>
         </div>
 

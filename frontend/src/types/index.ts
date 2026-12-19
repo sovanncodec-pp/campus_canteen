@@ -123,6 +123,7 @@ export interface AdminOverviewData {
   points: CampusPoint[];
   orders: AdminOrder[];
   users: AdminUser[];
+  cashEnabled?: boolean;
 }
 
 export function createContentHelper(nodes: ContentNode[] | undefined, kh: boolean) {

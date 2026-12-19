@@ -1,4 +1,7 @@
+import { eq } from 'drizzle-orm';
 import type { NextFunction, Response } from 'express';
+import { db } from '../../../src/db/index.ts';
+import { storefrontSettings } from '../../../src/db/schema.ts';
 import type { AuthRequest } from '../middleware/auth.ts';
 import { HttpError } from '../middleware/errorHandler.ts';
 import {
@@ -43,16 +46,30 @@ export async function getAdminOverviewHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const [contentNodes, categories, products, points, orders, users] = await Promise.all([
-      listAllContentNodes(),
-      listAllCategories(),
-      listAllProducts(),
-      listAllCampusPoints(),
-      listAllOrders(),
-      listAllUsers(),
-    ]);
+    const [contentNodes, categories, products, points, orders, users, settingsRows] =
+      await Promise.all([
+        listAllContentNodes(),
+        listAllCategories(),
+        listAllProducts(),
+        listAllCampusPoints(),
+        listAllOrders(),
+        listAllUsers(),
+        db
+          .select({ cashEnabled: storefrontSettings.cashEnabled })
+          .from(storefrontSettings)
+          .where(eq(storefrontSettings.slug, 'home'))
+          .limit(1),
+      ]);
     res.set('Cache-Control', 'private, no-store');
-    res.json({ contentNodes, categories, products, points, orders, users });
+    res.json({
+      contentNodes,
+      categories,
+      products,
+      points,
+      orders,
+      users,
+      cashEnabled: settingsRows[0]?.cashEnabled ?? true,
+    });
   } catch (error) {
     next(error);
   }
