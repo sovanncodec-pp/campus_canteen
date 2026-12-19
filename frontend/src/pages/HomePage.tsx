@@ -38,10 +38,8 @@ export function HomePage({ onNavigateAdmin }: { onNavigateAdmin?: () => void }) 
     notice,
     setNotice,
     refreshSession,
-    signIn,
     signInEmail,
     signUpEmail,
-    resetPassword,
     signOutUser,
     setCartQuantity,
     toggleFavorite,
@@ -151,16 +149,14 @@ export function HomePage({ onNavigateAdmin }: { onNavigateAdmin?: () => void }) 
     return true;
   };
 
-  const handleGoogleSignIn = async () => finishAuthSuccess(await signIn(kh));
   const handleEmailSignIn = async (email: string, password: string) =>
-    finishAuthSuccess(await signInEmail(email, password, kh));
+    finishAuthSuccess(await signInEmail(email, password));
   const handleEmailSignUp = async (input: {
     name: string;
     email: string;
     password: string;
     campusId?: string;
-  }) => finishAuthSuccess(await signUpEmail(input, kh));
-  const handleResetPassword = async (email: string) => resetPassword(email, kh);
+  }) => finishAuthSuccess(await signUpEmail(input));
 
   const handleSaveProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -733,10 +729,8 @@ export function HomePage({ onNavigateAdmin }: { onNavigateAdmin?: () => void }) 
                           'ចូលប្រើ ឬបង្កើតគណនីដើម្បីរក្សាទុកចំណូលចិត្ត និងបញ្ជាទិញ។',
                         )
                   }
-                  onGoogle={handleGoogleSignIn}
                   onEmailSignIn={handleEmailSignIn}
                   onEmailSignUp={handleEmailSignUp}
-                  onResetPassword={handleResetPassword}
                 />
               )}
 

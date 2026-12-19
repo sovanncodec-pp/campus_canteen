@@ -18,6 +18,7 @@ export const users = pgTable('users', {
   uid: text('uid').notNull().unique(),
   email: text('email').notNull(),
   name: text('name').notNull(),
+  passwordHash: text('password_hash'),
   campusId: text('campus_id').default('').notNull(),
   accountType: text('account_type').default('guest').notNull(),
   suspended: boolean('suspended').default(false).notNull(),

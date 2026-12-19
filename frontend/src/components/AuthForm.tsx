@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import { Icon } from './Icon';
 import { uiClasses } from '../types';
 
 export type AuthMode = 'signin' | 'signup';
@@ -10,17 +9,14 @@ export function AuthForm({
   busy = false,
   showCampusId = false,
   prompt,
-  onGoogle,
   onEmailSignIn,
   onEmailSignUp,
-  onResetPassword,
 }: {
   initialMode?: AuthMode;
   kh?: boolean;
   busy?: boolean;
   showCampusId?: boolean;
   prompt?: string;
-  onGoogle: () => Promise<boolean>;
   onEmailSignIn: (email: string, password: string) => Promise<boolean>;
   onEmailSignUp: (input: {
     name: string;
@@ -28,7 +24,6 @@ export function AuthForm({
     password: string;
     campusId?: string;
   }) => Promise<boolean>;
-  onResetPassword: (email: string) => Promise<boolean>;
 }) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [name, setName] = useState('');
@@ -38,14 +33,12 @@ export function AuthForm({
   const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [localError, setLocalError] = useState('');
-  const [resetSent, setResetSent] = useState(false);
 
   const T = (en: string, km: string) => (kh ? km : en);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setLocalError('');
-    setResetSent(false);
 
     if (!email.trim()) {
       setLocalError(T('Enter your email address.', 'សូមបញ្ចូលអ៊ីមែលរបស់អ្នក។'));
@@ -87,22 +80,6 @@ export function AuthForm({
     });
   };
 
-  const handleForgot = async () => {
-    setLocalError('');
-    setResetSent(false);
-    if (!email.trim()) {
-      setLocalError(
-        T(
-          'Enter your email address above first to receive a reset link.',
-          'សូមបញ្ចូលអ៊ីមែលរបស់អ្នកជាមុនសិន។',
-        ),
-      );
-      return;
-    }
-    const ok = await onResetPassword(email);
-    if (ok) setResetSent(true);
-  };
-
   return (
     <div className="space-y-4">
       {prompt && (
@@ -128,7 +105,6 @@ export function AuthForm({
             onClick={() => {
               setMode(tab.id);
               setLocalError('');
-              setResetSent(false);
             }}
             className={`min-h-10 rounded-full text-sm font-semibold transition-all ${
               mode === tab.id
@@ -144,18 +120,6 @@ export function AuthForm({
       {localError && (
         <p role="alert" className="rounded-xl bg-[#f9e3de] px-3.5 py-2.5 text-sm text-[#752919]">
           {localError}
-        </p>
-      )}
-
-      {resetSent && (
-        <p
-          role="status"
-          className="rounded-xl bg-[#e6f3ea] px-3.5 py-2.5 text-sm text-[#1d4429]"
-        >
-          {T(
-            'Password reset email sent. Check your inbox.',
-            'បានផ្ញើអ៊ីមែលកំណត់ពាក្យសម្ងាត់ឡើងវិញហើយ។',
-          )}
         </p>
       )}
 
@@ -241,19 +205,6 @@ export function AuthForm({
           </label>
         )}
 
-        {mode === 'signin' && (
-          <div className="flex justify-end">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => void handleForgot()}
-              className="text-xs font-semibold text-[#7a5610] hover:underline dark:text-[#e8c264]"
-            >
-              {T('Forgot password?', 'ភ្លេចពាក្យសម្ងាត់?')}
-            </button>
-          </div>
-        )}
-
         <button
           type="submit"
           disabled={busy}
@@ -268,22 +219,6 @@ export function AuthForm({
               : T('Sign in', 'ចូលប្រើ')}
         </button>
       </form>
-
-      <div className="flex items-center gap-3 text-xs font-medium text-[#756a58] dark:text-[#cbbda5]">
-        <span className="h-px flex-1 bg-[#dfd5c3] dark:bg-white/15" />
-        <span>{T('or', 'ឬ')}</span>
-        <span className="h-px flex-1 bg-[#dfd5c3] dark:bg-white/15" />
-      </div>
-
-      <button
-        type="button"
-        disabled={busy}
-        className={`${uiClasses.lineButton} w-full`}
-        onClick={() => void onGoogle()}
-      >
-        <Icon name="user" size={17} />
-        {T('Continue with Google', 'បន្តជាមួយ Google')}
-      </button>
     </div>
   );
 }

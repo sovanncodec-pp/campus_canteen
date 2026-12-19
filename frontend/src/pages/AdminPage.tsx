@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
 import { AuthForm } from '../components/AuthForm';
 import { Icon } from '../components/Icon';
 import {
@@ -18,14 +17,13 @@ import {
   updateOrderStatusApi,
 } from '../services/api';
 import {
-  auth,
-  friendlyAuthError,
-  logOut,
-  requestPasswordReset,
+  getCurrentAuthUser,
   signInWithEmail,
-  signInWithGoogle,
+  signOutAuth,
   signUpWithEmail,
-} from '../services/firebase';
+  subscribeAuth,
+  type AuthUser,
+} from '../services/authClient';
 import {
   formatMoney,
   uiClasses,
@@ -77,8 +75,7 @@ interface TreeEntry {
 }
 
 export function AdminPage({ onBackToStore }: { onBackToStore: () => void }) {
-  const [authReady, setAuthReady] = useState(false);
-  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(() => getCurrentAuthUser());
   const [data, setData] = useState<AdminOverviewData>(EMPTY_DATA);
   const [loading, setLoading] = useState(false);
   const [accessError, setAccessError] = useState('');
@@ -194,9 +191,8 @@ export function AdminPage({ onBackToStore }: { onBackToStore: () => void }) {
   }, [selectedId]);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (user) => {
-      setFirebaseUser(user);
-      setAuthReady(true);
+    return subscribeAuth((user) => {
+      setAuthUser(user);
       if (user) {
         void loadOverview(false);
       } else {
@@ -204,7 +200,6 @@ export function AdminPage({ onBackToStore }: { onBackToStore: () => void }) {
         setAccessError('');
       }
     });
-    return unsub;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -645,10 +640,10 @@ export function AdminPage({ onBackToStore }: { onBackToStore: () => void }) {
               <Icon name="arrow" size={16} className="rotate-180" />
               Storefront
             </button>
-            {firebaseUser && (
+            {authUser && (
               <button
                 className={uiClasses.lineButton}
-                onClick={() => void logOut()}
+                onClick={() => void signOutAuth()}
               >
                 Sign out
               </button>
@@ -658,11 +653,7 @@ export function AdminPage({ onBackToStore }: { onBackToStore: () => void }) {
       </header>
 
       <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-8">
-        {!authReady ? (
-          <div className="glass-surface mx-auto mt-16 max-w-md rounded-3xl p-8 text-center text-sm">
-            Loading workspace…
-          </div>
-        ) : !firebaseUser ? (
+        {!authUser ? (
           <div className="glass-surface mx-auto mt-12 max-w-md rounded-[30px] p-7 sm:p-8">
             <h1 className="text-center font-display text-2xl font-bold tracking-[-0.025em]">
               Admin Sign In
@@ -675,20 +666,7 @@ export function AdminPage({ onBackToStore }: { onBackToStore: () => void }) {
             <div className="mt-4">
               <AuthForm
                 busy={busy}
-                prompt="Sign in with your authorized administrator account (or create an account) to manage pages, menu items, and campus orders."
-                onGoogle={async () => {
-                  setBusy(true);
-                  setError('');
-                  try {
-                    await signInWithGoogle();
-                    return true;
-                  } catch (err: unknown) {
-                    setError(friendlyAuthError(err));
-                    return false;
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
+                prompt="Sign in with your administrator email and password (or create an account) to manage pages, menu items, and campus orders."
                 onEmailSignIn={async (email, password) => {
                   setBusy(true);
                   setError('');
@@ -696,7 +674,7 @@ export function AdminPage({ onBackToStore }: { onBackToStore: () => void }) {
                     await signInWithEmail(email, password);
                     return true;
                   } catch (err: unknown) {
-                    setError(friendlyAuthError(err));
+                    setError(err instanceof Error ? err.message : 'Unable to sign in.');
                     return false;
                   } finally {
                     setBusy(false);
@@ -713,20 +691,7 @@ export function AdminPage({ onBackToStore }: { onBackToStore: () => void }) {
                     });
                     return true;
                   } catch (err: unknown) {
-                    setError(friendlyAuthError(err));
-                    return false;
-                  } finally {
-                    setBusy(false);
-                  }
-                }}
-                onResetPassword={async (email) => {
-                  setBusy(true);
-                  setError('');
-                  try {
-                    await requestPasswordReset(email);
-                    return true;
-                  } catch (err: unknown) {
-                    setError(friendlyAuthError(err));
+                    setError(err instanceof Error ? err.message : 'Unable to create account.');
                     return false;
                   } finally {
                     setBusy(false);
@@ -740,7 +705,7 @@ export function AdminPage({ onBackToStore }: { onBackToStore: () => void }) {
             <h1 className="font-display text-2xl font-bold">Access Restricted</h1>
             <p className="mt-2 text-sm text-[#6b4d2a] dark:text-[#efd5a5]">{accessError}</p>
             <p className="mt-2 text-xs text-[#6f6454] dark:text-[#cbbda5]">
-              Signed in as {firebaseUser.email}
+              Signed in as {authUser.email}
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-2">
               <button className={uiClasses.lineButton} onClick={onBackToStore}>

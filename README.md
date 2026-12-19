@@ -24,6 +24,6 @@ npm start       # Serves API + built frontend on http://0.0.0.0:3000
 ## Notes
 
 - **Database**: Configured for Cloud SQL for PostgreSQL or external PostgreSQL (such as Neon on Render) via `SQL_HOST`, `SQL_DB_NAME`, `SQL_USER`, and `SQL_PASSWORD` (TLS is enabled automatically for remote hosts). For a fresh Neon database, run `db/neon_complete_setup.sql` once in Neon's SQL Editor.
-- **Hierarchical Admin Portal (`/admin`)**: Sign in with an authorized Google administrator account to manage the collapsible page hierarchy tree (`content_nodes`: Page → Section → Field/Item in English & Khmer), categories, menu items, pickup/delivery locations, order statuses, and campus user role verification. Optional extra admin emails can be configured via `ADMIN_EMAILS` (comma-separated).
-- **Authentication**: Uses Google Sign-In via Firebase Authentication (`firebase-applet-config.json`), verified server-side via `firebase-admin`.
+- **Hierarchical Admin Portal (`/admin`)**: Sign in with an authorized administrator account (`sovanncodec@gmail.com` or any email in `ADMIN_EMAILS`) to manage the collapsible page hierarchy tree (`content_nodes`: Page → Section → Field/Item in English & Khmer), categories, menu items, pickup/delivery locations, order statuses, and campus user role verification.
+- **Authentication**: Native PostgreSQL accounts (`users.password_hash` with `scrypt` hashing + per-user salt) and server-signed HMAC-SHA256 Bearer tokens (`/api/auth/signup`, `/api/auth/signin`, `/api/auth/signout`). Works directly on both Cloud SQL and Neon with zero Firebase dependency. Optional `SESSION_SECRET` env var recommended on production hosts.
 - **Payments**: Cash at handover is supported; KHQR online payment is not yet connected.

@@ -1,4 +1,4 @@
-import { authFetch } from './firebase';
+import { authFetch } from './authClient';
 import type {
   AccountType,
   AdminOverviewData,

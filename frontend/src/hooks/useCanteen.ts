@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
 import {
   fetchSession,
   fetchStoreData,
@@ -9,14 +8,13 @@ import {
   updateProfile,
 } from '../services/api';
 import {
-  auth,
-  friendlyAuthError,
-  logOut,
-  requestPasswordReset,
+  getCurrentAuthUser,
   signInWithEmail,
-  signInWithGoogle,
+  signOutAuth,
   signUpWithEmail,
-} from '../services/firebase';
+  subscribeAuth,
+  type AuthUser,
+} from '../services/authClient';
 import {
   EMPTY_SESSION,
   type FulfillmentMode,
@@ -35,7 +33,7 @@ export function useCanteen() {
   const [storeLoading, setStoreLoading] = useState(true);
   const [storeError, setStoreError] = useState(false);
 
-  const [firebaseUser, setFirebaseUser] = useState<FirebaseUser | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(() => getCurrentAuthUser());
   const [session, setSession] = useState<SessionState>(EMPTY_SESSION);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -55,7 +53,7 @@ export function useCanteen() {
   }, []);
 
   const refreshSession = useCallback(async () => {
-    if (!auth.currentUser) {
+    if (!getCurrentAuthUser()) {
       setSession(EMPTY_SESSION);
       return EMPTY_SESSION;
     }
@@ -69,98 +67,57 @@ export function useCanteen() {
   }, [loadStore]);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
-      setFirebaseUser(nextUser);
+    return subscribeAuth((nextUser) => {
+      setAuthUser(nextUser);
       if (!nextUser) {
         setSession(EMPTY_SESSION);
         return;
       }
-      void refreshSession().catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Could not load your account.');
-      });
+      void fetchSession()
+        .then((data) => setSession(data))
+        .catch((err: unknown) => {
+          setError(err instanceof Error ? err.message : 'Could not load your account.');
+        });
     });
-    return unsubscribe;
-  }, [refreshSession]);
-
-  const signIn = useCallback(async (kh = false): Promise<boolean> => {
-    if (busy) return false;
-    setBusy(true);
-    setError('');
-    try {
-      await signInWithGoogle();
-      await refreshSession();
-      return true;
-    } catch (err: unknown) {
-      setError(friendlyAuthError(err, kh));
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  }, [busy, refreshSession]);
+  }, []);
 
   const signInEmail = useCallback(
-    async (email: string, password: string, kh = false): Promise<boolean> => {
+    async (email: string, password: string): Promise<boolean> => {
       if (busy) return false;
       setBusy(true);
       setError('');
       try {
         await signInWithEmail(email, password);
-        await refreshSession();
+        const data = await fetchSession();
+        setSession(data);
         return true;
       } catch (err: unknown) {
-        setError(friendlyAuthError(err, kh));
+        setError(err instanceof Error ? err.message : 'Unable to sign in.');
         return false;
       } finally {
         setBusy(false);
       }
     },
-    [busy, refreshSession],
+    [busy],
   );
 
   const signUpEmail = useCallback(
-    async (
-      input: { name: string; email: string; password: string; campusId?: string },
-      kh = false,
-    ): Promise<boolean> => {
+    async (input: {
+      name: string;
+      email: string;
+      password: string;
+      campusId?: string;
+    }): Promise<boolean> => {
       if (busy) return false;
       setBusy(true);
       setError('');
       try {
-        await signUpWithEmail({
-          name: input.name,
-          email: input.email,
-          password: input.password,
-        });
-        if (input.campusId || input.name) {
-          const next = await updateProfile({
-            name: input.name,
-            campusId: input.campusId ?? '',
-          });
-          setSession(next);
-        } else {
-          await refreshSession();
-        }
+        await signUpWithEmail(input);
+        const data = await fetchSession();
+        setSession(data);
         return true;
       } catch (err: unknown) {
-        setError(friendlyAuthError(err, kh));
-        return false;
-      } finally {
-        setBusy(false);
-      }
-    },
-    [busy, refreshSession],
-  );
-
-  const resetPassword = useCallback(
-    async (email: string, kh = false): Promise<boolean> => {
-      if (busy) return false;
-      setBusy(true);
-      setError('');
-      try {
-        await requestPasswordReset(email);
-        return true;
-      } catch (err: unknown) {
-        setError(friendlyAuthError(err, kh));
+        setError(err instanceof Error ? err.message : 'Unable to create account.');
         return false;
       } finally {
         setBusy(false);
@@ -174,7 +131,7 @@ export function useCanteen() {
     setBusy(true);
     setError('');
     try {
-      await logOut();
+      await signOutAuth();
       setSession(EMPTY_SESSION);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to sign out.');
@@ -273,7 +230,7 @@ export function useCanteen() {
     store,
     storeLoading,
     storeError,
-    firebaseUser,
+    authUser,
     session,
     busy,
     error,
@@ -282,10 +239,8 @@ export function useCanteen() {
     setNotice,
     loadStore,
     refreshSession,
-    signIn,
     signInEmail,
     signUpEmail,
-    resetPassword,
     signOutUser,
     setCartQuantity,
     toggleFavorite,

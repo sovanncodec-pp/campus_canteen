@@ -102,7 +102,7 @@ INSERT INTO storefront_settings (
   'រកមុខម្ហូប និងភេសជ្ជៈដែលអ្នកចូលចិត្ត ហើយជ្រើសរើសទៅយក ឬដឹកជញ្ជូនក្នុងសាកលវិទ្យាល័យ។',
   '/canteen/hero.webp',
   'Member pricing for campus accounts',
-  'Sign in with your Google account and add your campus ID to save favorites, reorder quickly, and unlock verified member rates.',
+  'Create an account and add your campus ID to save favorites, reorder quickly, and unlock verified member rates.',
   true
 )
 ON CONFLICT (slug) DO NOTHING;
@@ -185,14 +185,14 @@ INSERT INTO content_nodes (parent_id, page_slug, node_key, node_type, label, tit
 
   ((SELECT id FROM content_nodes WHERE node_key = 'home.promo'), 'home', 'home.promo.tag',   'field', 'Banner Eyebrow', 'Campus perks',                        'អត្ថប្រយោជន៍', NULL, NULL, 1, true),
   ((SELECT id FROM content_nodes WHERE node_key = 'home.promo'), 'home', 'home.promo.title', 'field', 'Banner Title',   'Member pricing for campus accounts',  'តម្លៃសមាជិកសម្រាប់គណនីសាកលវិទ្យាល័យ', NULL, NULL, 2, true),
-  ((SELECT id FROM content_nodes WHERE node_key = 'home.promo'), 'home', 'home.promo.body',  'field', 'Banner Copy',    NULL, NULL, 'Sign in with your Google account and add your campus ID to save favorites, reorder quickly, and unlock verified member rates.', 'ចូលប្រើដោយគណនី Google ហើយបញ្ចូលអត្តលេខសាកលវិទ្យាល័យ ដើម្បីរក្សាទុកចំណូលចិត្ត និងទទួលបានតម្លៃសមាជិក។', 3, true),
+  ((SELECT id FROM content_nodes WHERE node_key = 'home.promo'), 'home', 'home.promo.body',  'field', 'Banner Copy',    NULL, NULL, 'Create an account and add your campus ID to save favorites, reorder quickly, and unlock verified member rates.', 'បង្កើតគណនី ហើយបញ្ចូលអត្តលេខសាកលវិទ្យាល័យ ដើម្បីរក្សាទុកចំណូលចិត្ត និងទទួលបានតម្លៃសមាជិក។', 3, true),
   ((SELECT id FROM content_nodes WHERE node_key = 'home.promo'), 'home', 'home.promo.cta',   'field', 'Banner Button',  'See campus offers',                   'មើលការផ្តល់ជូន', NULL, NULL, 4, true)
 ON CONFLICT (node_key) DO NOTHING;
 
 -- Level 3: Fields & Items (Modals & Footer)
 INSERT INTO content_nodes (parent_id, page_slug, node_key, node_type, label, title_en, title_km, body_en, body_km, sort_order, is_active) VALUES
   ((SELECT id FROM content_nodes WHERE node_key = 'modals.account'),   'modals', 'modals.account.title',         'field', 'Modal Title',          'My account',     'គណនីរបស់ខ្ញុំ', NULL, NULL, 1, true),
-  ((SELECT id FROM content_nodes WHERE node_key = 'modals.account'),   'modals', 'modals.account.signin_prompt', 'field', 'Sign-in Prompt',       NULL, NULL, 'Sign in with Google to save favorites, sync your cart, and place orders.', 'ចូលប្រើដោយគណនី Google ដើម្បីរក្សាទុកចំណូលចិត្ត និងបញ្ជាទិញ។', 2, true),
+  ((SELECT id FROM content_nodes WHERE node_key = 'modals.account'),   'modals', 'modals.account.signin_prompt', 'field', 'Sign-in Prompt',       NULL, NULL, 'Sign in or create an account to save favorites, sync your cart, and place orders.', 'ចូលប្រើ ឬបង្កើតគណនីដើម្បីរក្សាទុកចំណូលចិត្ត និងបញ្ជាទិញ។', 2, true),
   ((SELECT id FROM content_nodes WHERE node_key = 'modals.account'),   'modals', 'modals.account.guest_note',    'field', 'Guest Account Notice', NULL, NULL, 'Campus pricing becomes available after an administrator verifies your campus ID.', 'តម្លៃសមាជិកនឹងអាចប្រើបានបន្ទាប់ពីអ្នកគ្រប់គ្រងផ្ទៀងផ្ទាត់អត្តលេខរបស់អ្នក។', 3, true),
 
   ((SELECT id FROM content_nodes WHERE node_key = 'modals.cart'),      'modals', 'modals.cart.title',            'field', 'Modal Title',          'Your cart',       'កន្ត្រករបស់អ្នក', NULL, NULL, 1, true),

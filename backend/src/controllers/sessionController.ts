@@ -1,10 +1,9 @@
 import type { NextFunction, Response } from 'express';
 import type { AuthRequest } from '../middleware/auth.ts';
 import { HttpError } from '../middleware/errorHandler.ts';
-import type { SessionDTO } from '../models/types.ts';
+import type { AccountType, SessionDTO } from '../models/types.ts';
 import { getUserOrders, placeCashOrder } from '../services/orderService.ts';
 import {
-  getOrCreateUser,
   getUserCart,
   getUserFavorites,
   setCartItem,
@@ -17,7 +16,7 @@ async function buildSessionResponse(user: {
   name: string;
   email: string;
   campusId: string;
-  accountType: SessionDTO['user'] extends infer U ? (U extends { accountType: infer A } ? A : never) : never;
+  accountType: AccountType;
 }): Promise<SessionDTO> {
   const [cart, favorites, orders] = await Promise.all([
     getUserCart(user.id),
@@ -44,14 +43,8 @@ export async function getSessionHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const decoded = req.user!;
-    const user = await getOrCreateUser({
-      uid: decoded.uid,
-      email: decoded.email ?? '',
-      name: typeof decoded.name === 'string' ? decoded.name : undefined,
-    });
     res.set('Cache-Control', 'private, no-store');
-    res.json(await buildSessionResponse(user));
+    res.json(await buildSessionResponse(req.dbUser!));
   } catch (error) {
     next(error);
   }
@@ -63,12 +56,7 @@ export async function updateCartHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const decoded = req.user!;
-    const user = await getOrCreateUser({
-      uid: decoded.uid,
-      email: decoded.email ?? '',
-      name: typeof decoded.name === 'string' ? decoded.name : undefined,
-    });
+    const user = req.dbUser!;
     const productId = Number(req.body?.id);
     const quantity = Number(req.body?.quantity);
     await setCartItem(user.id, productId, quantity);
@@ -85,12 +73,7 @@ export async function toggleFavoriteHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const decoded = req.user!;
-    const user = await getOrCreateUser({
-      uid: decoded.uid,
-      email: decoded.email ?? '',
-      name: typeof decoded.name === 'string' ? decoded.name : undefined,
-    });
+    const user = req.dbUser!;
     const productId = Number(req.body?.id);
     await toggleFavorite(user.id, productId);
     res.set('Cache-Control', 'private, no-store');
@@ -106,12 +89,7 @@ export async function updateProfileHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const decoded = req.user!;
-    const user = await getOrCreateUser({
-      uid: decoded.uid,
-      email: decoded.email ?? '',
-      name: typeof decoded.name === 'string' ? decoded.name : undefined,
-    });
+    const user = req.dbUser!;
     const updated = await updateUserProfile(user.id, {
       name: req.body?.name,
       campusId: req.body?.campusId,
@@ -135,12 +113,7 @@ export async function checkoutHandler(
   next: NextFunction,
 ): Promise<void> {
   try {
-    const decoded = req.user!;
-    const user = await getOrCreateUser({
-      uid: decoded.uid,
-      email: decoded.email ?? '',
-      name: typeof decoded.name === 'string' ? decoded.name : undefined,
-    });
+    const user = req.dbUser!;
     if (!req.body || typeof req.body !== 'object') {
       throw new HttpError(400, 'Invalid checkout request.');
     }

@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
   uid TEXT NOT NULL UNIQUE,
   email TEXT NOT NULL,
   name TEXT NOT NULL,
+  password_hash TEXT,
   campus_id TEXT NOT NULL DEFAULT '',
   account_type TEXT NOT NULL DEFAULT 'guest',
   suspended BOOLEAN NOT NULL DEFAULT false,
