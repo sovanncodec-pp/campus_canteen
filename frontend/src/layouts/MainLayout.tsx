@@ -51,9 +51,9 @@ export function MainLayout({
   return (
     <div
       lang={kh ? 'km' : 'en'}
-      className={`${dark ? 'campus-dark' : ''} min-h-screen bg-[#f8f6ef] text-[#22201b] dark:bg-[#141512] dark:text-[#fff9ef]`}
+      className={`${dark ? 'campus-dark' : ''} glass-canvas min-h-screen text-[#1f1b15] dark:text-[#fff9ef]`}
     >
-      <header className="sticky top-0 z-20 border-b border-[#eae3d6] bg-[#fdfbf6]/95 backdrop-blur-lg dark:border-white/10 dark:bg-[#181915]/95">
+      <header className="sticky top-0 z-20 border-b border-white/60 bg-white/52 shadow-[0_8px_32px_rgba(86,56,20,0.06)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/12 dark:bg-[#171814]/58 dark:shadow-[0_8px_32px_rgba(0,0,0,0.35)]">
         <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-3.5 sm:px-8 xl:px-14">
           <a
             href="#"
@@ -65,14 +65,14 @@ export function MainLayout({
               window.scrollTo(0, 0);
             }}
           >
-            <span className="grid size-11 place-items-center rounded-[13px] border border-[#ebca74] bg-gradient-to-br from-[#f1d885] to-[#d8aa4d] text-[#342610] shadow-sm">
+            <span className="grid size-11 place-items-center rounded-[14px] border border-[#f5dfa0]/80 bg-gradient-to-br from-[#f4dc8e] to-[#d8aa4d] text-[#342610] shadow-[0_6px_18px_rgba(184,132,34,0.28),inset_0_1px_0_rgba(255,255,255,0.7)]">
               <Icon name="brand" size={21} />
             </span>
             <span className="hidden leading-tight min-[370px]:block">
-              <span className="block text-sm font-extrabold tracking-[.09em] uppercase">
+              <span className="block text-sm font-bold tracking-[.07em] uppercase">
                 {brand}
               </span>
-              <span className="block text-xs font-semibold text-[#755824] dark:text-[#ead097]">
+              <span className="block text-xs font-medium text-[#755824] dark:text-[#ead097]">
                 {T('Your campus. Your food.', 'សាកលវិទ្យាល័យរបស់អ្នក។ អាហាររបស់អ្នក។')}
               </span>
             </span>
@@ -80,7 +80,7 @@ export function MainLayout({
 
           <nav
             aria-label={T('Main navigation', 'ម៉ឺនុយមេ')}
-            className="hidden items-center gap-1 lg:flex"
+            className="hidden items-center gap-1 rounded-full border border-white/70 bg-white/42 p-1 shadow-[0_4px_20px_rgba(86,56,20,0.06),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-xl lg:flex dark:border-white/12 dark:bg-white/[0.06] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1)]"
           >
             <a
               href="#"
@@ -89,31 +89,31 @@ export function MainLayout({
                 onResetHome();
                 window.scrollTo(0, 0);
               }}
-              className="inline-flex min-h-11 items-center rounded-full bg-[#f4ebd4] px-4 text-sm font-bold text-[#5b3d13]"
+              className="inline-flex min-h-9 items-center rounded-full border border-[#ead49a]/70 bg-gradient-to-b from-[#f8eccb]/90 to-[#efd89b]/80 px-4 text-sm font-semibold text-[#4e3410] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]"
             >
               {T('Home', 'ទំព័រដើម')}
             </a>
             <button
               onClick={onExplore}
-              className="min-h-11 px-3 text-sm font-semibold hover:underline"
+              className="min-h-9 rounded-full px-3.5 text-sm font-medium transition-colors hover:bg-white/60 dark:hover:bg-white/10"
             >
               {T('Explore Menu', 'មើលម៉ឺនុយ')}
             </button>
             <a
               href="#categories"
-              className="inline-flex min-h-11 items-center px-3 text-sm font-semibold hover:underline"
+              className="inline-flex min-h-9 items-center rounded-full px-3.5 text-sm font-medium transition-colors hover:bg-white/60 dark:hover:bg-white/10"
             >
               {T('Categories', 'ប្រភេទ')}
             </a>
             <button
               onClick={() => onOpenPanel('promotion')}
-              className="min-h-11 px-3 text-sm font-semibold hover:underline"
+              className="min-h-9 rounded-full px-3.5 text-sm font-medium transition-colors hover:bg-white/60 dark:hover:bg-white/10"
             >
               {T('Promotions', 'ការផ្តល់ជូន')}
             </button>
             <button
               onClick={() => onOpenPanel('orders')}
-              className="min-h-11 px-3 text-sm font-semibold hover:underline"
+              className="min-h-9 rounded-full px-3.5 text-sm font-medium transition-colors hover:bg-white/60 dark:hover:bg-white/10"
             >
               {T('My Orders', 'ការបញ្ជាទិញ')}
             </button>
@@ -148,7 +148,7 @@ export function MainLayout({
               )}
             </button>
             <button
-              className={`${uiClasses.iconButton} !bg-[#f1e3be] !text-[#4a3616]`}
+              className={`${uiClasses.iconButton} !border-[#ecd59a]/80 !bg-[#f3e3b8]/78 !text-[#4a3616]`}
               aria-label="My account"
               onClick={() => onOpenPanel('account')}
             >
@@ -207,7 +207,7 @@ export function MainLayout({
 
       <nav
         aria-label="Mobile navigation"
-        className="sticky bottom-0 z-20 flex justify-around gap-1 border-t border-[#e9dfcb] bg-[#fffdf5]/95 px-2 py-1 backdrop-blur lg:hidden dark:border-white/15 dark:bg-[#1e201b]/95"
+        className="sticky bottom-0 z-20 flex justify-around gap-1 border-t border-white/65 bg-white/60 px-2 py-1.5 shadow-[0_-8px_28px_rgba(86,56,20,0.08)] backdrop-blur-2xl backdrop-saturate-150 lg:hidden dark:border-white/12 dark:bg-[#171814]/70"
       >
         {[
           {
@@ -245,7 +245,7 @@ export function MainLayout({
       {(notice || errorBanner) && (
         <p
           role="status"
-          className="fixed right-4 bottom-16 z-25 rounded-xl bg-[#211b12] px-4 py-3 text-sm text-white"
+          className="fixed right-4 bottom-16 z-25 rounded-2xl border border-white/15 bg-[#1e1912]/80 px-4 py-3 text-sm text-white shadow-2xl backdrop-blur-2xl"
         >
           {errorBanner || notice}
           <button

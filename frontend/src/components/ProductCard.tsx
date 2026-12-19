@@ -22,8 +22,8 @@ export function ProductCard({
   busy: boolean;
 }) {
   return (
-    <article className="group min-w-0 overflow-hidden rounded-[22px] border border-[#eae3d6] bg-[#fffefa] shadow-[0_5px_18px_#56381408] dark:border-white/10 dark:bg-[#20211e]">
-      <div className="relative aspect-[1.62] bg-[#e5d6b7]">
+    <article className="glass-surface group min-w-0 overflow-hidden rounded-[24px] transition-all duration-200 hover:-translate-y-0.5 hover:bg-white/72 dark:hover:bg-white/[0.1]">
+      <div className="relative aspect-[1.62] bg-[#e5d6b7]/70">
         <button
           onClick={detail}
           aria-label={`View ${item.name}`}
@@ -32,7 +32,7 @@ export function ProductCard({
           <Artwork key={item.imageUrl ?? item.id} src={item.imageUrl} alt={item.name} />
         </button>
         {item.badge && (
-          <span className="pointer-events-none absolute top-3 left-3 rounded-full bg-[#f7e7bb] px-2.5 py-1 text-xs font-bold text-[#503714]">
+          <span className="pointer-events-none absolute top-3 left-3 rounded-full border border-white/65 bg-[#fff4d4]/75 px-2.5 py-1 text-xs font-semibold text-[#4c3410] shadow-sm backdrop-blur-md">
             {item.badge}
           </span>
         )}
@@ -41,7 +41,7 @@ export function ProductCard({
           disabled={busy}
           aria-pressed={saved}
           aria-label={`${saved ? 'Remove from' : 'Save to'} favorites: ${item.name}`}
-          className="absolute top-2 right-2 grid size-11 place-items-center rounded-full bg-[#fffcf4]/95 text-[#3c2c1e] shadow-sm hover:bg-[#f9e7b9]"
+          className="absolute top-2 right-2 grid size-11 place-items-center rounded-full border border-white/70 bg-white/65 text-[#3c2c1e] shadow-[0_4px_14px_rgba(32,22,8,0.12)] backdrop-blur-xl transition-all hover:bg-white/90"
         >
           <Icon
             name="heart"

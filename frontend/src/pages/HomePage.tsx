@@ -285,7 +285,7 @@ export function HomePage() {
         setError('');
       }}
     >
-      <section className="relative isolate min-h-[390px] overflow-hidden rounded-[27px] bg-[#252019] text-[#fff8eb] shadow-[0_17px_40px_#54391824] sm:rounded-[32px]">
+      <section className="relative isolate min-h-[390px] overflow-hidden rounded-[30px] border border-white/25 bg-[#252019] text-[#fff8eb] shadow-[0_22px_54px_rgba(64,42,14,0.22)] sm:rounded-[36px]">
         <div className="absolute inset-0 -z-20 md:left-[34%]">
           <Artwork
             key={content?.heroUrl || '/canteen/hero.webp'}
@@ -294,24 +294,24 @@ export function HomePage() {
             hero
           />
         </div>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#1d1914] via-[#211a11]/88 to-[#201810]/28 md:via-[#211a11]/50 md:to-transparent" />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#191510]/96 via-[#211a11]/82 to-[#201810]/20 md:via-[#211a11]/46 md:to-transparent" />
         <div className="relative flex min-h-[390px] max-w-[670px] flex-col justify-center px-6 py-9 sm:px-11 lg:px-14 lg:py-11">
-          <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-[#eec767]/40 bg-[#43341c]/70 px-3 py-1.5 text-xs font-bold tracking-[.15em] text-[#ffe1a0] uppercase">
+          <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-[#ffe099]/40 bg-white/12 px-3.5 py-1.5 text-xs font-semibold tracking-[.12em] text-[#ffe5ac] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-xl">
             <Icon name="spark" size={13} />
             {content?.eyebrow || T('Freshly made on campus', 'ចម្អិនថ្មីៗក្នុងសាកលវិទ្យាល័យ')}
           </div>
-          <h1 className="font-display text-[clamp(2.55rem,5.05vw,5rem)] leading-[.99] tracking-[-.025em]">
+          <h1 className="font-display text-[clamp(2.45rem,4.9vw,4.7rem)] leading-[1.03] font-bold tracking-[-0.035em]">
             {kh
               ? content?.headlineKhmer || 'ពេលវេលាដ៏ឆ្ងាញ់'
               : content?.headline || 'Delicious Moments,'}
             <br />
-            <em className="font-normal text-[#efc670]">
+            <span className="font-semibold text-[#f1cb76]">
               {kh
                 ? content?.accentKhmer || 'នៅក្នុងសាកលវិទ្យាល័យ។'
                 : content?.accent || 'Right on Campus.'}
-            </em>
+            </span>
           </h1>
-          <p className="mt-5 max-w-[450px] text-sm leading-6 text-[#f3e9da] sm:text-[15px]">
+          <p className="mt-5 max-w-[450px] text-sm leading-6 text-[#f3e9da]/92 sm:text-[15px]">
             {kh
               ? content?.descriptionKhmer ||
                 'រកមុខម្ហូប និងភេសជ្ជៈដែលអ្នកចូលចិត្ត ហើយជ្រើសរើសទៅយក ឬដឹកជញ្ជូនក្នុងសាកលវិទ្យាល័យ។'
@@ -324,7 +324,7 @@ export function HomePage() {
               <Icon name="arrow" size={17} />
             </button>
             <button
-              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/35 bg-white/10 px-4 py-2 text-sm font-semibold backdrop-blur-md hover:bg-white/20"
+              className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-white/35 bg-white/14 px-4 py-2 text-sm font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-xl transition-all hover:bg-white/24"
               onClick={() => pickPanel('orders')}
             >
               <Icon name="clock" size={17} />
@@ -332,15 +332,15 @@ export function HomePage() {
             </button>
           </div>
         </div>
-        <div className="absolute right-6 bottom-6 hidden items-center gap-3 rounded-2xl border border-[#fff8e3]/30 bg-[#221a10]/75 px-4 py-3 shadow-lg backdrop-blur-lg md:flex">
-          <span className="grid size-10 place-items-center rounded-xl bg-[#efcc79] text-[#3b290c]">
+        <div className="absolute right-6 bottom-6 hidden items-center gap-3 rounded-2xl border border-white/30 bg-[#1e170e]/52 px-4 py-3 shadow-[0_14px_34px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-2xl backdrop-saturate-150 md:flex">
+          <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-[#f6dc93] to-[#dfb04e] text-[#3b290c]">
             <Icon name="bowl" />
           </span>
           <div>
-            <p className="text-xs font-bold tracking-[.12em] text-[#ffda8d] uppercase">
+            <p className="text-xs font-semibold tracking-[.1em] text-[#ffdfa0] uppercase">
               {T('From the canteen', 'ពីអាហារដ្ឋាន')}
             </p>
-            <p className="text-sm font-semibold">
+            <p className="text-sm font-medium">
               {T('Freshly prepared for you', 'រៀបចំថ្មីសម្រាប់អ្នក')}
             </p>
           </div>
@@ -349,7 +349,7 @@ export function HomePage() {
 
       <section
         aria-label="Campus ordering options"
-        className="mt-5 grid overflow-hidden rounded-[22px] border border-[#ebe3d3] bg-[#fffdf7] shadow-[0_4px_18px_#694b1810] sm:grid-cols-3 dark:border-white/10 dark:bg-[#20211d]"
+        className="glass-surface mt-5 grid overflow-hidden rounded-[26px] sm:grid-cols-3"
       >
         {[
           {
@@ -382,9 +382,9 @@ export function HomePage() {
           <button
             key={option.icon}
             onClick={option.click}
-            className="flex min-w-0 items-center gap-3 border-b border-[#efe7d8] px-4 py-3.5 text-left hover:bg-[#fbf3df] sm:border-r sm:border-b-0 sm:last:border-r-0 lg:px-5 dark:border-white/10 dark:hover:bg-white/5"
+            className="flex min-w-0 items-center gap-3 border-b border-[#e9dfc9]/55 px-4 py-3.5 text-left transition-colors hover:bg-white/55 sm:border-r sm:border-b-0 sm:last:border-r-0 lg:px-5 dark:border-white/10 dark:hover:bg-white/8"
           >
-            <span className="grid size-11 shrink-0 place-items-center rounded-[13px] bg-[#f6ecd2] text-[#805a1d]">
+            <span className="grid size-11 shrink-0 place-items-center rounded-[14px] border border-white/70 bg-[#f6ecd2]/80 text-[#805a1d] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md">
               <Icon name={option.icon} size={19} />
             </span>
             <span className="min-w-0 flex-1">
@@ -400,14 +400,14 @@ export function HomePage() {
 
       <section id="categories" className="mt-9 scroll-mt-24">
         <p className={uiClasses.sectionTag}>{T('Find your flavor', 'ស្វែងរករសជាតិ')}</p>
-        <h2 className="mt-1 font-display text-[clamp(1.9rem,3.2vw,2.65rem)] leading-tight">
+        <h2 className="mt-1 font-display text-[clamp(1.85rem,3vw,2.5rem)] leading-tight font-bold tracking-[-0.03em]">
           {T('Explore by Category', 'មើលតាមប្រភេទ')}
         </h2>
         <div className="mt-4 flex flex-wrap gap-2.5">
           <button
             aria-pressed={!category}
             onClick={() => explore()}
-            className={`${uiClasses.lineButton} ${!category ? '!border-[#d6b364] !bg-[#f3e3b9] !text-[#4e3413]' : 'bg-[#fffdf7] dark:bg-white/5'}`}
+            className={`${uiClasses.lineButton} ${!category ? '!border-[#dfbe72]/90 !bg-gradient-to-b !from-[#f7e7ba]/90 !to-[#edd18a]/80 !text-[#4a3210]' : ''}`}
           >
             <Icon name="grid" size={18} />
             {T('All Items', 'ទាំងអស់')}
@@ -417,7 +417,7 @@ export function HomePage() {
               aria-pressed={category === String(c.id)}
               key={c.id}
               onClick={() => explore(true, String(c.id))}
-              className={`${uiClasses.lineButton} ${category === String(c.id) ? '!border-[#d6b364] !bg-[#f3e3b9] !text-[#4e3413]' : 'bg-[#fffdf7] dark:bg-white/5'}`}
+              className={`${uiClasses.lineButton} ${category === String(c.id) ? '!border-[#dfbe72]/90 !bg-gradient-to-b !from-[#f7e7ba]/90 !to-[#edd18a]/80 !text-[#4a3210]' : ''}`}
             >
               <Icon
                 name={c.icon ?? 'bowl'}
@@ -434,7 +434,7 @@ export function HomePage() {
         <p className={uiClasses.sectionTag}>{T('The campus menu', 'ម៉ឺនុយសាកលវិទ្យាល័យ')}</p>
         <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="font-display text-[clamp(1.9rem,3.2vw,2.65rem)] leading-tight">
+            <h2 className="font-display text-[clamp(1.85rem,3vw,2.5rem)] leading-tight font-bold tracking-[-0.03em]">
               {query
                 ? T('Search results', 'លទ្ធផលស្វែងរក')
                 : all
@@ -465,7 +465,7 @@ export function HomePage() {
             </select>
           ) : (
             <button
-              className={`${uiClasses.lineButton} bg-[#fffcf6] dark:bg-white/5`}
+              className={uiClasses.lineButton}
               onClick={() => explore()}
             >
               {T('View Full Menu', 'មើលម៉ឺនុយទាំងមូល')} <Icon name="arrow" size={16} />
@@ -478,7 +478,7 @@ export function HomePage() {
             {[1, 2, 3, 4].map((idx) => (
               <div
                 key={idx}
-                className="h-72 animate-pulse rounded-[22px] border border-[#eae3d6] bg-[#fffefa]"
+                className="glass-surface h-72 animate-pulse rounded-[24px]"
               />
             ))}
           </div>
@@ -487,7 +487,7 @@ export function HomePage() {
             {filtered.map(renderCard)}
           </div>
         ) : (
-          <div className="mt-5 rounded-2xl border border-dashed border-[#dfd1b7] p-8 text-center text-sm dark:border-white/20">
+          <div className="glass-surface mt-5 rounded-3xl border-dashed p-8 text-center text-sm">
             {storeError
               ? 'The menu could not be loaded. Please try again shortly.'
               : T('No menu items to display here.', 'មិនមានមុខម្ហូបសម្រាប់បង្ហាញទេ។')}
@@ -496,10 +496,10 @@ export function HomePage() {
       </section>
 
       {content?.promotionTitle && (
-        <section className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[#e5d0a2] bg-[#f3e8cc] p-6 text-[#352611] sm:px-8">
+        <section className="glass-surface mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[28px] !bg-[#f4e6c2]/68 p-6 text-[#352611] sm:px-8 dark:!bg-[#3a311d]/55 dark:text-[#fff6e2]">
           <div>
             <p className={uiClasses.sectionTag}>{T('Campus perks', 'អត្ថប្រយោជន៍')}</p>
-            <h2 className="mt-1 font-display text-3xl">{content.promotionTitle}</h2>
+            <h2 className="mt-1 font-display text-2xl font-bold tracking-[-0.025em] sm:text-3xl">{content.promotionTitle}</h2>
             <p className="mt-1 text-sm">{content.promotionText}</p>
           </div>
           <button onClick={() => pickPanel('promotion')} className={uiClasses.goldButton}>

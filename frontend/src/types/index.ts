@@ -135,13 +135,13 @@ export function priceForRole(product: Product, role: AccountType): number {
 
 export const uiClasses = {
   goldButton:
-    'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#e8c264] px-5 py-2.5 text-sm font-bold text-[#211909] transition-colors hover:bg-[#f1d289] disabled:cursor-not-allowed disabled:opacity-60',
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-[#f5dfa0]/80 bg-gradient-to-b from-[#f0cf79] to-[#dfaf4a] px-5 py-2.5 text-sm font-semibold text-[#211909] shadow-[0_6px_20px_rgba(184,132,34,0.28),inset_0_1px_0_rgba(255,255,255,0.65)] transition-all hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60',
   lineButton:
-    'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#e5dfd4] px-4 py-2 text-sm font-semibold hover:bg-[#f5eee0] dark:border-white/20 dark:hover:bg-white/10',
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-white/75 bg-white/55 px-4 py-2 text-sm font-semibold text-[#262016] shadow-[0_4px_16px_rgba(86,56,20,0.06),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-xl transition-all hover:bg-white/78 dark:border-white/15 dark:bg-white/[0.08] dark:text-[#fff8eb] dark:shadow-[0_4px_16px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] dark:hover:bg-white/[0.14]',
   iconButton:
-    'inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-[#eae4d9] bg-white/70 text-[#29251f] hover:bg-[#f9edd0] dark:border-white/15 dark:bg-white/10 dark:text-[#fff8ec]',
+    'inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-white/75 bg-white/55 text-[#29251f] shadow-[0_4px_14px_rgba(86,56,20,0.07),inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-xl transition-all hover:bg-white/82 dark:border-white/15 dark:bg-white/[0.09] dark:text-[#fff8ec] dark:hover:bg-white/[0.16]',
   inputClass:
-    'min-h-11 w-full rounded-xl border border-[#dfd7ca] bg-white px-3 py-2 text-sm text-[#231e15] dark:border-white/20 dark:bg-[#292821] dark:text-white',
+    'min-h-11 w-full rounded-2xl border border-white/75 bg-white/62 px-3.5 py-2 text-sm text-[#231e15] shadow-[inset_0_1px_2px_rgba(86,56,20,0.06)] backdrop-blur-xl transition-all placeholder:text-[#7c705d] focus:bg-white/85 dark:border-white/15 dark:bg-white/[0.08] dark:text-white dark:placeholder:text-white/50 dark:focus:bg-white/[0.12]',
   sectionTag:
-    'text-xs font-extrabold uppercase tracking-[.22em] text-[#76530f] dark:text-[#e8c264]',
+    'text-xs font-bold uppercase tracking-[.2em] text-[#7a5610] dark:text-[#e8c264]',
 };
