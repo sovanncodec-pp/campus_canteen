@@ -1,0 +1,10 @@
+{
+  "description": "A campus food platform for students and staff to order meals, pay securely, and choose convenient pickup or front desk delivery.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
