@@ -1,0 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700;800&family=Kantumruy+Pro:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.campus-dark, .campus-dark *));
+
+@theme {
+  --font-sans: 'Inter', 'Kantumruy Pro', sans-serif;
+  --font-display: 'DM Serif Display', 'Kantumruy Pro', Georgia, serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  button:not(:disabled) { cursor: pointer; }
+  :where(button, a, input, textarea, select):focus-visible { outline: 2px solid #a37319; outline-offset: 3px; }
+  dialog::backdrop { background: rgb(23 23 23 / 55%); backdrop-filter: blur(4px); }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+}
