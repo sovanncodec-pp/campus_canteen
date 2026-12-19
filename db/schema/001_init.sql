@@ -119,3 +119,24 @@ CREATE TABLE IF NOT EXISTS order_items (
   quantity INTEGER NOT NULL,
   unit_cents INTEGER NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS content_nodes (
+  id SERIAL PRIMARY KEY,
+  parent_id INTEGER REFERENCES content_nodes(id) ON DELETE CASCADE,
+  page_slug TEXT NOT NULL,
+  node_key TEXT NOT NULL UNIQUE,
+  node_type TEXT NOT NULL DEFAULT 'field',
+  label TEXT NOT NULL,
+  title_en TEXT,
+  title_km TEXT,
+  body_en TEXT,
+  body_km TEXT,
+  image_url TEXT,
+  link_url TEXT,
+  meta JSONB NOT NULL DEFAULT '{}'::jsonb,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS content_nodes_parent_id_idx ON content_nodes(parent_id);
+CREATE INDEX IF NOT EXISTS content_nodes_page_slug_idx ON content_nodes(page_slug);

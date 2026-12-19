@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { adminRouter } from './adminRoutes.ts';
 import { sessionRouter } from './sessionRoutes.ts';
 import { storeRouter } from './storeRoutes.ts';
 
@@ -10,3 +11,4 @@ apiRouter.get('/health', (_req, res) => {
 
 apiRouter.use('/store', storeRouter);
 apiRouter.use('/session', sessionRouter);
+apiRouter.use('/admin', adminRouter);

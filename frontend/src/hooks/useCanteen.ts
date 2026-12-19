@@ -22,6 +22,7 @@ export function useCanteen() {
     products: [],
     points: [],
     content: null,
+    contentNodes: [],
   });
   const [storeLoading, setStoreLoading] = useState(true);
   const [storeError, setStoreError] = useState(false);

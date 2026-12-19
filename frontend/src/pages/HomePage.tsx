@@ -6,6 +6,7 @@ import { ProductCard } from '../components/ProductCard';
 import { useCanteen } from '../hooks/useCanteen';
 import { MainLayout } from '../layouts/MainLayout';
 import {
+  createContentHelper,
   formatMoney,
   priceForRole,
   uiClasses,
@@ -24,7 +25,7 @@ const PANELS: PanelType[] = [
   'detail',
 ];
 
-export function HomePage() {
+export function HomePage({ onNavigateAdmin }: { onNavigateAdmin?: () => void }) {
   const {
     store,
     storeLoading,
@@ -153,7 +154,8 @@ export function HomePage() {
     );
   };
 
-  const { categories, products, points, content } = store;
+  const { categories, products, points, content, contentNodes } = store;
+  const cms = createContentHelper(contentNodes, kh);
 
   const filtered = products
     .filter((product) => {
@@ -184,11 +186,11 @@ export function HomePage() {
   const panelTitle =
     panel &&
     {
-      account: T('My account', 'គណនីរបស់ខ្ញុំ'),
-      cart: T('Your cart', 'កន្ត្រករបស់អ្នក'),
-      orders: T('My orders', 'ការបញ្ជាទិញ'),
-      favorites: T('Favorites', 'ចំណូលចិត្ត'),
-      promotion: T('Campus offers', 'ការផ្តល់ជូន'),
+      account: cms.title('modals.account.title', 'My account', 'គណនីរបស់ខ្ញុំ'),
+      cart: cms.title('modals.cart.title', 'Your cart', 'កន្ត្រករបស់អ្នក'),
+      orders: cms.title('modals.orders.title', 'My orders', 'ការបញ្ជាទិញ'),
+      favorites: cms.title('modals.favorites.title', 'Favorites', 'ចំណូលចិត្ត'),
+      promotion: cms.title('modals.promotion.title', 'Campus offers', 'ការផ្តល់ជូន'),
       location: T('Choose fulfillment', 'ជ្រើសរើសទីតាំង'),
       detail: chosen ? label(chosen) : T('Menu item', 'មុខម្ហូប'),
     }[panel];
@@ -261,7 +263,8 @@ export function HomePage() {
 
   return (
     <MainLayout
-      brand={content?.brand || 'Campus Canteen'}
+      brand={cms.title('global.brand', content?.brand || 'Campus Canteen', content?.brand || 'អាហារដ្ឋានសាកលវិទ្យាល័យ')}
+      contentNodes={contentNodes}
       dark={dark}
       kh={kh}
       setKh={setKh}
@@ -278,6 +281,7 @@ export function HomePage() {
       }}
       onResetHome={resetHome}
       onOpenPanel={pickPanel}
+      onNavigateAdmin={onNavigateAdmin}
       notice={notice}
       errorBanner={!panel ? error : ''}
       onDismissToast={() => {
@@ -285,225 +289,279 @@ export function HomePage() {
         setError('');
       }}
     >
-      <section className="relative isolate min-h-[390px] overflow-hidden rounded-[30px] border border-white/25 bg-[#252019] text-[#fff8eb] shadow-[0_22px_54px_rgba(64,42,14,0.22)] sm:rounded-[36px]">
-        <div className="absolute inset-0 -z-20 md:left-[34%]">
-          <Artwork
-            key={content?.heroUrl || '/canteen/hero.webp'}
-            src={content?.heroUrl || '/canteen/hero.webp'}
-            alt="Grilled chicken rice bowl with fresh herbs"
-            hero
-          />
-        </div>
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#191510]/96 via-[#211a11]/82 to-[#201810]/20 md:via-[#211a11]/46 md:to-transparent" />
-        <div className="relative flex min-h-[390px] max-w-[670px] flex-col justify-center px-6 py-9 sm:px-11 lg:px-14 lg:py-11">
-          <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-[#ffe099]/40 bg-white/12 px-3.5 py-1.5 text-xs font-semibold tracking-[.12em] text-[#ffe5ac] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-xl">
-            <Icon name="spark" size={13} />
-            {content?.eyebrow || T('Freshly made on campus', 'ចម្អិនថ្មីៗក្នុងសាកលវិទ្យាល័យ')}
+      {cms.visible('home.hero') && (
+        <section className="relative isolate min-h-[390px] overflow-hidden rounded-[30px] border border-white/25 bg-[#252019] text-[#fff8eb] shadow-[0_22px_54px_rgba(64,42,14,0.22)] sm:rounded-[36px]">
+          <div className="absolute inset-0 -z-20 md:left-[34%]">
+            <Artwork
+              key={cms.image('home.hero', content?.heroUrl || '/canteen/hero.webp')}
+              src={cms.image('home.hero', content?.heroUrl || '/canteen/hero.webp')}
+              alt="Grilled chicken rice bowl with fresh herbs"
+              hero
+            />
           </div>
-          <h1 className="font-display text-[clamp(2.45rem,4.9vw,4.7rem)] leading-[1.03] font-bold tracking-[-0.035em]">
-            {kh
-              ? content?.headlineKhmer || 'ពេលវេលាដ៏ឆ្ងាញ់'
-              : content?.headline || 'Delicious Moments,'}
-            <br />
-            <span className="font-semibold text-[#f1cb76]">
-              {kh
-                ? content?.accentKhmer || 'នៅក្នុងសាកលវិទ្យាល័យ។'
-                : content?.accent || 'Right on Campus.'}
-            </span>
-          </h1>
-          <p className="mt-5 max-w-[450px] text-sm leading-6 text-[#f3e9da]/92 sm:text-[15px]">
-            {kh
-              ? content?.descriptionKhmer ||
-                'រកមុខម្ហូប និងភេសជ្ជៈដែលអ្នកចូលចិត្ត ហើយជ្រើសរើសទៅយក ឬដឹកជញ្ជូនក្នុងសាកលវិទ្យាល័យ។'
-              : content?.description ||
-                'Discover your favorite meals and drinks, order in seconds, and enjoy convenient campus pickup or front desk delivery.'}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <button className={uiClasses.goldButton} onClick={() => explore()}>
-              {T('Explore Menu', 'មើលម៉ឺនុយ')}
-              <Icon name="arrow" size={17} />
-            </button>
-            <button
-              className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-white/35 bg-white/14 px-4 py-2 text-sm font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-xl transition-all hover:bg-white/24"
-              onClick={() => pickPanel('orders')}
-            >
-              <Icon name="clock" size={17} />
-              {T('View My Orders', 'មើលការបញ្ជាទិញ')}
-            </button>
-          </div>
-        </div>
-        <div className="absolute right-6 bottom-6 hidden items-center gap-3 rounded-2xl border border-white/30 bg-[#1e170e]/52 px-4 py-3 shadow-[0_14px_34px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-2xl backdrop-saturate-150 md:flex">
-          <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-[#f6dc93] to-[#dfb04e] text-[#3b290c]">
-            <Icon name="bowl" />
-          </span>
-          <div>
-            <p className="text-xs font-semibold tracking-[.1em] text-[#ffdfa0] uppercase">
-              {T('From the canteen', 'ពីអាហារដ្ឋាន')}
-            </p>
-            <p className="text-sm font-medium">
-              {T('Freshly prepared for you', 'រៀបចំថ្មីសម្រាប់អ្នក')}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section
-        aria-label="Campus ordering options"
-        className="glass-surface mt-5 grid overflow-hidden rounded-[26px] sm:grid-cols-3"
-      >
-        {[
-          {
-            icon: 'pin',
-            title: T('Self Pickup', 'ទៅយកផ្ទាល់'),
-            sub: T('Collect at a campus canteen', 'ទៅយកនៅអាហារដ្ឋាន'),
-            click: () => {
-              setMode('pickup');
-              setLocation('');
-              pickPanel('location');
-            },
-          },
-          {
-            icon: 'truck',
-            title: T('Front Desk Delivery', 'ដឹកដល់តុទទួលភ្ញៀវ'),
-            sub: T('Delivered to designated campus desks', 'ដឹកជញ្ជូនដល់ទីតាំងដែលបានកំណត់'),
-            click: () => {
-              setMode('delivery');
-              setLocation('');
-              pickPanel('location');
-            },
-          },
-          {
-            icon: 'ticket',
-            title: T('Campus Perks', 'អត្ថប្រយោជន៍'),
-            sub: T('Special pricing for campus members', 'តម្លៃពិសេសសម្រាប់សមាជិក'),
-            click: () => pickPanel('promotion'),
-          },
-        ].map((option) => (
-          <button
-            key={option.icon}
-            onClick={option.click}
-            className="flex min-w-0 items-center gap-3 border-b border-[#e9dfc9]/55 px-4 py-3.5 text-left transition-colors hover:bg-white/55 sm:border-r sm:border-b-0 sm:last:border-r-0 lg:px-5 dark:border-white/10 dark:hover:bg-white/8"
-          >
-            <span className="grid size-11 shrink-0 place-items-center rounded-[14px] border border-white/70 bg-[#f6ecd2]/80 text-[#805a1d] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md">
-              <Icon name={option.icon} size={19} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold">{option.title}</span>
-              <span className="mt-0.5 block text-sm text-[#60584b] dark:text-[#d8ccb7]">
-                {option.sub}
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#191510]/96 via-[#211a11]/82 to-[#201810]/20 md:via-[#211a11]/46 md:to-transparent" />
+          <div className="relative flex min-h-[390px] max-w-[670px] flex-col justify-center px-6 py-9 sm:px-11 lg:px-14 lg:py-11">
+            {cms.visible('home.hero.eyebrow') && (
+              <div className="mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-[#ffe099]/40 bg-white/12 px-3.5 py-1.5 text-xs font-semibold tracking-[.12em] text-[#ffe5ac] uppercase shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-xl">
+                <Icon name="spark" size={13} />
+                {cms.title(
+                  'home.hero.eyebrow',
+                  content?.eyebrow || 'Freshly made on campus',
+                  'ចម្អិនថ្មីៗក្នុងសាកលវិទ្យាល័យ',
+                )}
+              </div>
+            )}
+            <h1 className="font-display text-[clamp(2.45rem,4.9vw,4.7rem)] leading-[1.03] font-bold tracking-[-0.035em]">
+              {cms.title(
+                'home.hero.headline',
+                content?.headline || 'Delicious Moments,',
+                content?.headlineKhmer || 'ពេលវេលាដ៏ឆ្ងាញ់',
+              )}
+              <br />
+              <span className="font-semibold text-[#f1cb76]">
+                {cms.title(
+                  'home.hero.accent',
+                  content?.accent || 'Right on Campus.',
+                  content?.accentKhmer || 'នៅក្នុងសាកលវិទ្យាល័យ។',
+                )}
               </span>
-            </span>
-            <Icon className="shrink-0 text-[#866a35]" name="chevron" size={15} />
-          </button>
-        ))}
-      </section>
-
-      <section id="categories" className="mt-9 scroll-mt-24">
-        <p className={uiClasses.sectionTag}>{T('Find your flavor', 'ស្វែងរករសជាតិ')}</p>
-        <h2 className="mt-1 font-display text-[clamp(1.85rem,3vw,2.5rem)] leading-tight font-bold tracking-[-0.03em]">
-          {T('Explore by Category', 'មើលតាមប្រភេទ')}
-        </h2>
-        <div className="mt-4 flex flex-wrap gap-2.5">
-          <button
-            aria-pressed={!category}
-            onClick={() => explore()}
-            className={`${uiClasses.lineButton} ${!category ? '!border-[#dfbe72]/90 !bg-gradient-to-b !from-[#f7e7ba]/90 !to-[#edd18a]/80 !text-[#4a3210]' : ''}`}
-          >
-            <Icon name="grid" size={18} />
-            {T('All Items', 'ទាំងអស់')}
-          </button>
-          {categories.map((c) => (
-            <button
-              aria-pressed={category === String(c.id)}
-              key={c.id}
-              onClick={() => explore(true, String(c.id))}
-              className={`${uiClasses.lineButton} ${category === String(c.id) ? '!border-[#dfbe72]/90 !bg-gradient-to-b !from-[#f7e7ba]/90 !to-[#edd18a]/80 !text-[#4a3210]' : ''}`}
-            >
-              <Icon
-                name={c.icon ?? 'bowl'}
-                size={18}
-                className="text-[#896022] dark:text-[#e8c264]"
-              />
-              {label(c)}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section id="menu" className="mt-9 scroll-mt-32">
-        <p className={uiClasses.sectionTag}>{T('The campus menu', 'ម៉ឺនុយសាកលវិទ្យាល័យ')}</p>
-        <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="font-display text-[clamp(1.85rem,3vw,2.5rem)] leading-tight font-bold tracking-[-0.03em]">
-              {query
-                ? T('Search results', 'លទ្ធផលស្វែងរក')
-                : all
-                  ? category
-                    ? label(categories.find((c) => String(c.id) === category) ?? { name: 'Menu' })
-                    : T('Explore the Menu', 'មើលម៉ឺនុយ')
-                  : T('Campus Favorites', 'ម្ហូបពេញនិយម')}
-            </h2>
-            <p className="mt-1 text-sm text-[#625b50] dark:text-[#ddd1bc]">
-              {all || query
-                ? `${filtered.length} ${T('menu items', 'មុខម្ហូប')}`
-                : T(
-                    'The dishes and drinks our campus keeps coming back for.',
-                    'ម្ហូប និងភេសជ្ជៈពេញនិយមនៅក្នុងសាកលវិទ្យាល័យ។',
-                  )}
-            </p>
+            </h1>
+            {cms.visible('home.hero.description') && (
+              <p className="mt-5 max-w-[450px] text-sm leading-6 text-[#f3e9da]/92 sm:text-[15px]">
+                {cms.body(
+                  'home.hero.description',
+                  content?.description ||
+                    'Discover your favorite meals and drinks, order in seconds, and enjoy convenient campus pickup or front desk delivery.',
+                  content?.descriptionKhmer ||
+                    'រកមុខម្ហូប និងភេសជ្ជៈដែលអ្នកចូលចិត្ត ហើយជ្រើសរើសទៅយក ឬដឹកជញ្ជូនក្នុងសាកលវិទ្យាល័យ។',
+                )}
+              </p>
+            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+              {cms.visible('home.hero.cta_primary') && (
+                <button className={uiClasses.goldButton} onClick={() => explore()}>
+                  {cms.title('home.hero.cta_primary', 'Explore Menu', 'មើលម៉ឺនុយ')}
+                  <Icon name="arrow" size={17} />
+                </button>
+              )}
+              {cms.visible('home.hero.cta_secondary') && (
+                <button
+                  className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-white/35 bg-white/14 px-4 py-2 text-sm font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] backdrop-blur-xl transition-all hover:bg-white/24"
+                  onClick={() => pickPanel('orders')}
+                >
+                  <Icon name="clock" size={17} />
+                  {cms.title('home.hero.cta_secondary', 'View My Orders', 'មើលការបញ្ជាទិញ')}
+                </button>
+              )}
+            </div>
           </div>
-          {all || query ? (
-            <select
-              aria-label="Sort menu"
-              value={sort}
-              onChange={(event) => setSort(event.target.value)}
-              className={`${uiClasses.inputClass} !w-auto`}
-            >
-              <option value="">{T('Featured order', 'តាមលំដាប់')}</option>
-              <option value="price">{T('Lowest price', 'តម្លៃទាបបំផុត')}</option>
-              <option value="rating">{T('Highest rating', 'ពិន្ទុខ្ពស់បំផុត')}</option>
-            </select>
-          ) : (
-            <button
-              className={uiClasses.lineButton}
-              onClick={() => explore()}
-            >
-              {T('View Full Menu', 'មើលម៉ឺនុយទាំងមូល')} <Icon name="arrow" size={16} />
-            </button>
+          {cms.visible('home.hero.floating_badge') && (
+            <div className="absolute right-6 bottom-6 hidden items-center gap-3 rounded-2xl border border-white/30 bg-[#1e170e]/52 px-4 py-3 shadow-[0_14px_34px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.25)] backdrop-blur-2xl backdrop-saturate-150 md:flex">
+              <span className="grid size-10 place-items-center rounded-xl bg-gradient-to-br from-[#f6dc93] to-[#dfb04e] text-[#3b290c]">
+                <Icon name="bowl" />
+              </span>
+              <div>
+                <p className="text-xs font-semibold tracking-[.1em] text-[#ffdfa0] uppercase">
+                  {cms.title('home.hero.floating_badge', 'From the canteen', 'ពីអាហារដ្ឋាន')}
+                </p>
+                <p className="text-sm font-medium">
+                  {cms.body('home.hero.floating_badge', 'Freshly prepared for you', 'រៀបចំថ្មីសម្រាប់អ្នក')}
+                </p>
+              </div>
+            </div>
           )}
-        </div>
+        </section>
+      )}
 
-        {storeLoading ? (
-          <div className="mt-5 grid grid-cols-1 gap-4 min-[460px]:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {[1, 2, 3, 4].map((idx) => (
-              <div
-                key={idx}
-                className="glass-surface h-72 animate-pulse rounded-[24px]"
-              />
+      {cms.visible('home.options') && (
+        <section
+          aria-label="Campus ordering options"
+          className="glass-surface mt-5 grid overflow-hidden rounded-[26px] sm:grid-cols-3"
+        >
+          {[
+            {
+              key: 'home.options.pickup',
+              icon: 'pin',
+              title: cms.title('home.options.pickup', 'Self Pickup', 'ទៅយកផ្ទាល់'),
+              sub: cms.body('home.options.pickup', 'Collect at a campus canteen', 'ទៅយកនៅអាហារដ្ឋាន'),
+              click: () => {
+                setMode('pickup');
+                setLocation('');
+                pickPanel('location');
+              },
+            },
+            {
+              key: 'home.options.delivery',
+              icon: 'truck',
+              title: cms.title('home.options.delivery', 'Front Desk Delivery', 'ដឹកដល់តុទទួលភ្ញៀវ'),
+              sub: cms.body('home.options.delivery', 'Delivered to designated campus desks', 'ដឹកជញ្ជូនដល់ទីតាំងដែលបានកំណត់'),
+              click: () => {
+                setMode('delivery');
+                setLocation('');
+                pickPanel('location');
+              },
+            },
+            {
+              key: 'home.options.perks',
+              icon: 'ticket',
+              title: cms.title('home.options.perks', 'Campus Perks', 'អត្ថប្រយោជន៍'),
+              sub: cms.body('home.options.perks', 'Special pricing for campus members', 'តម្លៃពិសេសសម្រាប់សមាជិក'),
+              click: () => pickPanel('promotion'),
+            },
+          ]
+            .filter((option) => cms.visible(option.key))
+            .map((option) => (
+              <button
+                key={option.icon}
+                onClick={option.click}
+                className="flex min-w-0 items-center gap-3 border-b border-[#e9dfc9]/55 px-4 py-3.5 text-left transition-colors hover:bg-white/55 sm:border-r sm:border-b-0 sm:last:border-r-0 lg:px-5 dark:border-white/10 dark:hover:bg-white/8"
+              >
+                <span className="grid size-11 shrink-0 place-items-center rounded-[14px] border border-white/70 bg-[#f6ecd2]/80 text-[#805a1d] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-md">
+                  <Icon name={option.icon} size={19} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-bold">{option.title}</span>
+                  <span className="mt-0.5 block text-sm text-[#60584b] dark:text-[#d8ccb7]">
+                    {option.sub}
+                  </span>
+                </span>
+                <Icon className="shrink-0 text-[#866a35]" name="chevron" size={15} />
+              </button>
+            ))}
+        </section>
+      )}
+
+      {cms.visible('home.categories') && (
+        <section id="categories" className="mt-9 scroll-mt-24">
+          <p className={uiClasses.sectionTag}>
+            {cms.title('home.categories.tag', 'Find your flavor', 'ស្វែងរករសជាតិ')}
+          </p>
+          <h2 className="mt-1 font-display text-[clamp(1.85rem,3vw,2.5rem)] leading-tight font-bold tracking-[-0.03em]">
+            {cms.title('home.categories.heading', 'Explore by Category', 'មើលតាមប្រភេទ')}
+          </h2>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <button
+              aria-pressed={!category}
+              onClick={() => explore()}
+              className={`${uiClasses.lineButton} ${!category ? '!border-[#dfbe72]/90 !bg-gradient-to-b !from-[#f7e7ba]/90 !to-[#edd18a]/80 !text-[#4a3210]' : ''}`}
+            >
+              <Icon name="grid" size={18} />
+              {cms.title('home.categories.all_label', 'All Items', 'ទាំងអស់')}
+            </button>
+            {categories.map((c) => (
+              <button
+                aria-pressed={category === String(c.id)}
+                key={c.id}
+                onClick={() => explore(true, String(c.id))}
+                className={`${uiClasses.lineButton} ${category === String(c.id) ? '!border-[#dfbe72]/90 !bg-gradient-to-b !from-[#f7e7ba]/90 !to-[#edd18a]/80 !text-[#4a3210]' : ''}`}
+              >
+                <Icon
+                  name={c.icon ?? 'bowl'}
+                  size={18}
+                  className="text-[#896022] dark:text-[#e8c264]"
+                />
+                {label(c)}
+              </button>
             ))}
           </div>
-        ) : filtered.length ? (
-          <div className="mt-5 grid grid-cols-1 gap-4 min-[460px]:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {filtered.map(renderCard)}
-          </div>
-        ) : (
-          <div className="glass-surface mt-5 rounded-3xl border-dashed p-8 text-center text-sm">
-            {storeError
-              ? 'The menu could not be loaded. Please try again shortly.'
-              : T('No menu items to display here.', 'មិនមានមុខម្ហូបសម្រាប់បង្ហាញទេ។')}
-          </div>
-        )}
-      </section>
+        </section>
+      )}
 
-      {content?.promotionTitle && (
+      {cms.visible('home.menu') && (
+        <section id="menu" className="mt-9 scroll-mt-32">
+          <p className={uiClasses.sectionTag}>
+            {cms.title('home.menu.tag', 'The campus menu', 'ម៉ឺនុយសាកលវិទ្យាល័យ')}
+          </p>
+          <div className="mt-1 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <h2 className="font-display text-[clamp(1.85rem,3vw,2.5rem)] leading-tight font-bold tracking-[-0.03em]">
+                {query
+                  ? T('Search results', 'លទ្ធផលស្វែងរក')
+                  : all
+                    ? category
+                      ? label(categories.find((c) => String(c.id) === category) ?? { name: 'Menu' })
+                      : cms.title('home.menu.explore_heading', 'Explore the Menu', 'មើលម៉ឺនុយ')
+                    : cms.title('home.menu.featured_heading', 'Campus Favorites', 'ម្ហូបពេញនិយម')}
+              </h2>
+              <p className="mt-1 text-sm text-[#625b50] dark:text-[#ddd1bc]">
+                {all || query
+                  ? `${filtered.length} ${T('menu items', 'មុខម្ហូប')}`
+                  : cms.body(
+                      'home.menu.featured_subtitle',
+                      'The dishes and drinks our campus keeps coming back for.',
+                      'ម្ហូប និងភេសជ្ជៈពេញនិយមនៅក្នុងសាកលវិទ្យាល័យ។',
+                    )}
+              </p>
+            </div>
+            {all || query ? (
+              <select
+                aria-label="Sort menu"
+                value={sort}
+                onChange={(event) => setSort(event.target.value)}
+                className={`${uiClasses.inputClass} !w-auto`}
+              >
+                <option value="">{T('Featured order', 'តាមលំដាប់')}</option>
+                <option value="price">{T('Lowest price', 'តម្លៃទាបបំផុត')}</option>
+                <option value="rating">{T('Highest rating', 'ពិន្ទុខ្ពស់បំផុត')}</option>
+              </select>
+            ) : (
+              <button
+                className={uiClasses.lineButton}
+                onClick={() => explore()}
+              >
+                {cms.title('home.menu.view_all_cta', 'View Full Menu', 'មើលម៉ឺនុយទាំងមូល')}{' '}
+                <Icon name="arrow" size={16} />
+              </button>
+            )}
+          </div>
+
+          {storeLoading ? (
+            <div className="mt-5 grid grid-cols-1 gap-4 min-[460px]:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+              {[1, 2, 3, 4].map((idx) => (
+                <div
+                  key={idx}
+                  className="glass-surface h-72 animate-pulse rounded-[24px]"
+                />
+              ))}
+            </div>
+          ) : filtered.length ? (
+            <div className="mt-5 grid grid-cols-1 gap-4 min-[460px]:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+              {filtered.map(renderCard)}
+            </div>
+          ) : (
+            <div className="glass-surface mt-5 rounded-3xl border-dashed p-8 text-center text-sm">
+              {storeError
+                ? 'The menu could not be loaded. Please try again shortly.'
+                : T('No menu items to display here.', 'មិនមានមុខម្ហូបសម្រាប់បង្ហាញទេ។')}
+            </div>
+          )}
+        </section>
+      )}
+
+      {cms.visible('home.promo') && (
         <section className="glass-surface mt-10 flex flex-wrap items-center justify-between gap-4 rounded-[28px] !bg-[#f4e6c2]/68 p-6 text-[#352611] sm:px-8 dark:!bg-[#3a311d]/55 dark:text-[#fff6e2]">
           <div>
-            <p className={uiClasses.sectionTag}>{T('Campus perks', 'អត្ថប្រយោជន៍')}</p>
-            <h2 className="mt-1 font-display text-2xl font-bold tracking-[-0.025em] sm:text-3xl">{content.promotionTitle}</h2>
-            <p className="mt-1 text-sm">{content.promotionText}</p>
+            <p className={uiClasses.sectionTag}>
+              {cms.title('home.promo.tag', 'Campus perks', 'អត្ថប្រយោជន៍')}
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
+              {cms.title(
+                'home.promo.title',
+                content?.promotionTitle || 'Member pricing for campus accounts',
+                'តម្លៃសមាជិកសម្រាប់គណនីសាកលវិទ្យាល័យ',
+              )}
+            </h2>
+            <p className="mt-1 text-sm">
+              {cms.body(
+                'home.promo.body',
+                content?.promotionText ||
+                  'Sign in with your Google account and add your campus ID to save favorites, reorder quickly, and unlock verified member rates.',
+                'ចូលប្រើដោយគណនី Google ហើយបញ្ចូលអត្តលេខសាកលវិទ្យាល័យ ដើម្បីរក្សាទុកចំណូលចិត្ត និងទទួលបានតម្លៃសមាជិក។',
+              )}
+            </p>
           </div>
           <button onClick={() => pickPanel('promotion')} className={uiClasses.goldButton}>
-            {T('See campus offers', 'មើលការផ្តល់ជូន')}
+            {cms.title('home.promo.cta', 'See campus offers', 'មើលការផ្តល់ជូន')}
             <Icon name="arrow" size={17} />
           </button>
         </section>
@@ -536,14 +594,15 @@ export function HomePage() {
           {panel === 'promotion' && (
             <div className="space-y-3">
               <p className="text-lg font-bold">
-                {content?.promotionTitle || T('Member pricing', 'តម្លៃសមាជិក')}
+                {cms.title('home.promo.title', content?.promotionTitle || 'Member pricing', 'តម្លៃសមាជិក')}
               </p>
               <p className="text-sm leading-6">
-                {content?.promotionText ||
-                  T(
+                {cms.body(
+                  'home.promo.body',
+                  content?.promotionText ||
                     'Sign in with a verified campus account to see prices available to your account category.',
-                    'ចូលប្រើគណនីដែលបានផ្ទៀងផ្ទាត់ដើម្បីមើលតម្លៃសមាជិក។',
-                  )}
+                  'ចូលប្រើគណនីដែលបានផ្ទៀងផ្ទាត់ដើម្បីមើលតម្លៃសមាជិក។',
+                )}
               </p>
               <button
                 className={uiClasses.goldButton}
@@ -552,7 +611,7 @@ export function HomePage() {
                   explore();
                 }}
               >
-                {T('Explore Menu', 'មើលម៉ឺនុយ')}
+                {cms.title('home.hero.cta_primary', 'Explore Menu', 'មើលម៉ឺនុយ')}
               </button>
             </div>
           )}
@@ -569,8 +628,11 @@ export function HomePage() {
                     </p>
                     {session.user.accountType === 'guest' && (
                       <p className="mt-2 text-sm">
-                        Campus pricing becomes available after an administrator verifies your
-                        campus ID.
+                        {cms.body(
+                          'modals.account.guest_note',
+                          'Campus pricing becomes available after an administrator verifies your campus ID.',
+                          'តម្លៃសមាជិកនឹងអាចប្រើបានបន្ទាប់ពីអ្នកគ្រប់គ្រងផ្ទៀងផ្ទាត់អត្តលេខរបស់អ្នក។',
+                        )}
                       </p>
                     )}
                   </div>
@@ -615,6 +677,17 @@ export function HomePage() {
                     >
                       {T('My orders', 'ការបញ្ជាទិញ')}
                     </button>
+                    {onNavigateAdmin && session.user.accountType === 'admin' && (
+                      <button
+                        className={uiClasses.goldButton}
+                        onClick={() => {
+                          pickPanel(null);
+                          onNavigateAdmin();
+                        }}
+                      >
+                        {cms.title('footer.admin_link', 'Admin Portal', 'ផ្ទាំងគ្រប់គ្រង')}
+                      </button>
+                    )}
                     <button
                       disabled={busy}
                       className={uiClasses.lineButton}
@@ -629,7 +702,8 @@ export function HomePage() {
                   <p className="text-sm">
                     {pending.current
                       ? T('Sign in to save your selection.', 'ចូលដើម្បីរក្សាទុកជម្រើស។')
-                      : T(
+                      : cms.body(
+                          'modals.account.signin_prompt',
                           'Sign in with Google to save favorites, sync your cart, and place orders.',
                           'ចូលប្រើដោយគណនី Google ដើម្បីរក្សាទុកចំណូលចិត្ត និងបញ្ជាទិញ។',
                         )}
@@ -708,7 +782,11 @@ export function HomePage() {
               {products.filter((item) => session.favorites.includes(item.id)).map(renderCard)}
               {!session.favorites.length && (
                 <p className="text-sm">
-                  {T('Save a dish using the heart button.', 'ចុចប៊ូតុងបេះដូងដើម្បីរក្សាទុកម្ហូប។')}
+                  {cms.title(
+                    'modals.favorites.empty',
+                    'Save a dish using the heart button.',
+                    'ចុចប៊ូតុងបេះដូងដើម្បីរក្សាទុកម្ហូប។',
+                  )}
                 </p>
               )}
             </div>
@@ -753,7 +831,9 @@ export function HomePage() {
 
               {!cartRows.length ? (
                 <>
-                  <p className="text-sm">{T('Your cart is empty.', 'កន្ត្រករបស់អ្នកទទេ។')}</p>
+                  <p className="text-sm">
+                    {cms.title('modals.cart.empty', 'Your cart is empty.', 'កន្ត្រករបស់អ្នកទទេ។')}
+                  </p>
                   <button
                     className={uiClasses.goldButton}
                     onClick={() => {
@@ -779,11 +859,12 @@ export function HomePage() {
                   <div className="rounded-xl border border-[#e7dfcf] p-3 text-sm dark:border-white/15">
                     <strong>
                       {content?.cashEnabled
-                        ? T('Cash at handover', 'បង់សាច់ប្រាក់ពេលទទួល')
+                        ? cms.title('modals.cart.payment_box', 'Cash at handover', 'បង់សាច់ប្រាក់ពេលទទួល')
                         : T('Cash ordering is currently closed.', 'ការបញ្ជាទិញជាសាច់ប្រាក់ត្រូវបានបិទ។')}
                     </strong>
                     <p className="mt-1">
-                      {T(
+                      {cms.body(
+                        'modals.cart.payment_box',
                         'KHQR is not connected. No online payment will be requested.',
                         'KHQR មិនទាន់បានភ្ជាប់ទេ។',
                       )}
@@ -828,7 +909,9 @@ export function HomePage() {
                       });
                     }}
                   >
-                    {busy ? T('Submitting…', 'កំពុងផ្ញើ…') : T('Place cash order', 'បញ្ជាទិញ')}
+                    {busy
+                      ? T('Submitting…', 'កំពុងផ្ញើ…')
+                      : cms.title('modals.cart.checkout_cta', 'Place cash order', 'បញ្ជាទិញ')}
                   </button>
                 </>
               )}
@@ -854,7 +937,9 @@ export function HomePage() {
                     {T('Refresh orders', 'ផ្ទុកការបញ្ជាទិញឡើងវិញ')}
                   </button>
                   {!session.orders.length && (
-                    <p className="text-sm">{T('No orders yet.', 'មិនទាន់មានការបញ្ជាទិញទេ។')}</p>
+                    <p className="text-sm">
+                      {cms.title('modals.orders.empty', 'No orders yet.', 'មិនទាន់មានការបញ្ជាទិញទេ។')}
+                    </p>
                   )}
                   {session.orders.map((order) => (
                     <details
@@ -895,7 +980,8 @@ export function HomePage() {
               ) : (
                 <>
                   <p className="text-sm">
-                    {T(
+                    {cms.body(
+                      'modals.orders.signin_prompt',
                       'Sign in to view your order history and track active orders.',
                       'ចូលប្រើដើម្បីមើល និងតាមដានការបញ្ជាទិញ។',
                     )}

@@ -1,6 +1,8 @@
-export type AccountType = 'guest' | 'student' | 'lecturer' | 'security' | 'staff';
+export type AccountType = 'guest' | 'student' | 'lecturer' | 'security' | 'staff' | 'admin';
 
 export type FulfillmentMode = 'pickup' | 'delivery';
+
+export type ContentNodeType = 'page' | 'section' | 'field' | 'item';
 
 export type PanelType =
   | 'account'
@@ -11,17 +13,39 @@ export type PanelType =
   | 'location'
   | 'detail';
 
+export interface ContentNode {
+  id: number;
+  parentId: number | null;
+  pageSlug: string;
+  nodeKey: string;
+  nodeType: ContentNodeType;
+  label: string;
+  titleEn: string | null;
+  titleKm: string | null;
+  bodyEn: string | null;
+  bodyKm: string | null;
+  imageUrl: string | null;
+  linkUrl: string | null;
+  meta: Record<string, unknown>;
+  sortOrder: number;
+  isActive: boolean;
+  updatedAt: string;
+}
+
 export interface MenuCategory {
   id: number;
   slug: string;
+  sortOrder?: number;
   name: string;
   khmer: string | null;
   icon: string;
+  active?: boolean;
 }
 
 export interface Product {
   id: number;
   slug: string;
+  sortOrder?: number;
   categoryId: number;
   name: string;
   khmer: string | null;
@@ -39,6 +63,7 @@ export interface Product {
   rating: number | null;
   badge: string | null;
   featured: boolean;
+  active?: boolean;
 }
 
 export interface CampusPoint {
@@ -48,6 +73,7 @@ export interface CampusPoint {
   khmer: string | null;
   mode: FulfillmentMode;
   feeCents: number;
+  active?: boolean;
 }
 
 export interface Storefront {
@@ -70,6 +96,71 @@ export interface StoreData {
   products: Product[];
   points: CampusPoint[];
   content: Storefront | null;
+  contentNodes: ContentNode[];
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  name: string;
+  campusId: string;
+  accountType: AccountType;
+  suspended: boolean;
+  createdAt: string;
+}
+
+export interface AdminOrder extends Order {
+  id: number;
+  customerName: string;
+  customerEmail: string;
+  customerAccountType: AccountType;
+}
+
+export interface AdminOverviewData {
+  contentNodes: ContentNode[];
+  categories: MenuCategory[];
+  products: Product[];
+  points: CampusPoint[];
+  orders: AdminOrder[];
+  users: AdminUser[];
+}
+
+export function createContentHelper(nodes: ContentNode[] | undefined, kh: boolean) {
+  const byKey = new Map<string, ContentNode>();
+  const byId = new Map<number, ContentNode>();
+  for (const node of nodes ?? []) {
+    byKey.set(node.nodeKey, node);
+    byId.set(node.id, node);
+  }
+
+  const isVisible = (key: string): boolean => {
+    const start = byKey.get(key);
+    if (!start) return true; // default visible before nodes load
+    let current: ContentNode | undefined = start;
+    const seen = new Set<number>();
+    while (current && !seen.has(current.id)) {
+      if (!current.isActive) return false;
+      seen.add(current.id);
+      current = current.parentId !== null ? byId.get(current.parentId) : undefined;
+    }
+    return true;
+  };
+
+  return {
+    node: (key: string) => byKey.get(key),
+    visible: isVisible,
+    title: (key: string, fallbackEn: string, fallbackKm: string) => {
+      const n = byKey.get(key);
+      if (kh) return n?.titleKm || n?.titleEn || fallbackKm;
+      return n?.titleEn || fallbackEn;
+    },
+    body: (key: string, fallbackEn: string, fallbackKm: string) => {
+      const n = byKey.get(key);
+      if (kh) return n?.bodyKm || n?.bodyEn || fallbackKm;
+      return n?.bodyEn || fallbackEn;
+    },
+    image: (key: string, fallback: string) => byKey.get(key)?.imageUrl || fallback,
+  };
 }
 
 export interface OrderItem {

@@ -2,6 +2,7 @@ import { asc, eq } from 'drizzle-orm';
 import { db } from '../../../src/db/index.ts';
 import {
   campusPoints,
+  contentNodes,
   menuCategories,
   products,
   storefrontSettings,
@@ -9,6 +10,8 @@ import {
 import type {
   CampusPointDTO,
   CategoryDTO,
+  ContentNodeDTO,
+  ContentNodeType,
   FulfillmentMode,
   ProductDTO,
   StorefrontDTO,
@@ -19,9 +22,10 @@ export async function getPublicStoreData(): Promise<{
   products: ProductDTO[];
   points: CampusPointDTO[];
   content: StorefrontDTO | null;
+  contentNodes: ContentNodeDTO[];
 }> {
   try {
-    const [categoryRows, productRows, pointRows, storefrontRows] = await Promise.all([
+    const [categoryRows, productRows, pointRows, storefrontRows, nodeRows] = await Promise.all([
       db
         .select({
           id: menuCategories.id,
@@ -88,6 +92,10 @@ export async function getPublicStoreData(): Promise<{
         .from(storefrontSettings)
         .where(eq(storefrontSettings.slug, 'home'))
         .limit(1),
+      db
+        .select()
+        .from(contentNodes)
+        .orderBy(asc(contentNodes.sortOrder), asc(contentNodes.id)),
     ]);
 
     return {
@@ -98,6 +106,24 @@ export async function getPublicStoreData(): Promise<{
         mode: p.mode as FulfillmentMode,
       })),
       content: storefrontRows[0] ?? null,
+      contentNodes: nodeRows.map((node) => ({
+        id: node.id,
+        parentId: node.parentId,
+        pageSlug: node.pageSlug,
+        nodeKey: node.nodeKey,
+        nodeType: node.nodeType as ContentNodeType,
+        label: node.label,
+        titleEn: node.titleEn,
+        titleKm: node.titleKm,
+        bodyEn: node.bodyEn,
+        bodyKm: node.bodyKm,
+        imageUrl: node.imageUrl,
+        linkUrl: node.linkUrl,
+        meta: (node.meta ?? {}) as Record<string, unknown>,
+        sortOrder: node.sortOrder,
+        isActive: node.isActive,
+        updatedAt: node.updatedAt.toISOString(),
+      })),
     };
   } catch (error) {
     console.error('Failed to load storefront data:', error);

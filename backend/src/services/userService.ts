@@ -4,24 +4,44 @@ import { cartItems, favorites, products, users } from '../../../src/db/schema.ts
 import { HttpError } from '../middleware/errorHandler.ts';
 import type { AccountType } from '../models/types.ts';
 
+const DEFAULT_ADMIN_EMAIL = 'sovanncodec@gmail.com';
+
+export function isConfiguredAdminEmail(email: string): boolean {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return false;
+  if (normalized === DEFAULT_ADMIN_EMAIL) return true;
+  const raw = process.env['ADMIN_EMAILS'] ?? '';
+  if (!raw.trim()) return false;
+  return raw
+    .split(',')
+    .map((entry) => entry.trim().toLowerCase())
+    .filter(Boolean)
+    .includes(normalized);
+}
+
 export async function getOrCreateUser(params: {
   uid: string;
   email: string;
   name?: string;
 }) {
   try {
-    const cleanName = (params.name?.trim() || params.email.split('@')[0] || 'Campus Member').slice(0, 80);
+    const cleanEmail = params.email.trim().toLowerCase();
+    const cleanName = (params.name?.trim() || cleanEmail.split('@')[0] || 'Campus Member').slice(0, 80);
+    const shouldBeAdmin = isConfiguredAdminEmail(cleanEmail);
+
     const [row] = await db
       .insert(users)
       .values({
         uid: params.uid,
-        email: params.email.trim().toLowerCase(),
+        email: cleanEmail,
         name: cleanName,
+        accountType: shouldBeAdmin ? 'admin' : 'guest',
       })
       .onConflictDoUpdate({
         target: users.uid,
         set: {
-          email: params.email.trim().toLowerCase(),
+          email: cleanEmail,
+          ...(shouldBeAdmin ? { accountType: 'admin' } : {}),
           updatedAt: new Date(),
         },
       })

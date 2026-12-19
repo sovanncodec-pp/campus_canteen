@@ -1,6 +1,8 @@
 import { relations } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   boolean,
+  index,
   integer,
   jsonb,
   pgTable,
@@ -89,6 +91,37 @@ export const storefrontSettings = pgTable('storefront_settings', {
   cashEnabled: boolean('cash_enabled').default(true).notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
+
+export const contentNodes = pgTable(
+  'content_nodes',
+  {
+    id: serial('id').primaryKey(),
+    parentId: integer('parent_id').references((): AnyPgColumn => contentNodes.id, {
+      onDelete: 'cascade',
+    }),
+    pageSlug: text('page_slug').notNull(),
+    nodeKey: text('node_key').notNull().unique(),
+    nodeType: text('node_type').default('field').notNull(),
+    label: text('label').notNull(),
+    titleEn: text('title_en'),
+    titleKm: text('title_km'),
+    bodyEn: text('body_en'),
+    bodyKm: text('body_km'),
+    imageUrl: text('image_url'),
+    linkUrl: text('link_url'),
+    meta: jsonb('meta')
+      .$type<Record<string, unknown>>()
+      .default({})
+      .notNull(),
+    sortOrder: integer('sort_order').default(0).notNull(),
+    isActive: boolean('is_active').default(true).notNull(),
+    updatedAt: timestamp('updated_at').defaultNow().notNull(),
+  },
+  (table) => [
+    index('content_nodes_parent_id_idx').on(table.parentId),
+    index('content_nodes_page_slug_idx').on(table.pageSlug),
+  ],
+);
 
 export const cartItems = pgTable(
   'cart_items',
@@ -198,5 +231,16 @@ export const orderItemsRelations = relations(orderItems, ({ one }) => ({
   product: one(products, {
     fields: [orderItems.productId],
     references: [products.id],
+  }),
+}));
+
+export const contentNodesRelations = relations(contentNodes, ({ one, many }) => ({
+  parent: one(contentNodes, {
+    fields: [contentNodes.parentId],
+    references: [contentNodes.id],
+    relationName: 'content_node_hierarchy',
+  }),
+  children: many(contentNodes, {
+    relationName: 'content_node_hierarchy',
   }),
 }));

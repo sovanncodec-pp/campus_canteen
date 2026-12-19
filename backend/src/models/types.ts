@@ -1,18 +1,42 @@
-export type AccountType = 'guest' | 'student' | 'lecturer' | 'security' | 'staff';
+export type AccountType = 'guest' | 'student' | 'lecturer' | 'security' | 'staff' | 'admin';
 
 export type FulfillmentMode = 'pickup' | 'delivery';
+
+export type ContentNodeType = 'page' | 'section' | 'field' | 'item';
+
+export interface ContentNodeDTO {
+  id: number;
+  parentId: number | null;
+  pageSlug: string;
+  nodeKey: string;
+  nodeType: ContentNodeType;
+  label: string;
+  titleEn: string | null;
+  titleKm: string | null;
+  bodyEn: string | null;
+  bodyKm: string | null;
+  imageUrl: string | null;
+  linkUrl: string | null;
+  meta: Record<string, unknown>;
+  sortOrder: number;
+  isActive: boolean;
+  updatedAt: string;
+}
 
 export interface CategoryDTO {
   id: number;
   slug: string;
+  sortOrder?: number;
   name: string;
   khmer: string | null;
   icon: string;
+  active?: boolean;
 }
 
 export interface ProductDTO {
   id: number;
   slug: string;
+  sortOrder?: number;
   categoryId: number;
   name: string;
   khmer: string | null;
@@ -30,6 +54,7 @@ export interface ProductDTO {
   rating: number | null;
   badge: string | null;
   featured: boolean;
+  active?: boolean;
 }
 
 export interface CampusPointDTO {
@@ -39,6 +64,7 @@ export interface CampusPointDTO {
   khmer: string | null;
   mode: FulfillmentMode;
   feeCents: number;
+  active?: boolean;
 }
 
 export interface StorefrontDTO {
@@ -69,6 +95,7 @@ export interface OrderTimelineEvent {
 }
 
 export interface OrderDTO {
+  id?: number;
   reference: string;
   status: string;
   mode: FulfillmentMode;
@@ -78,6 +105,23 @@ export interface OrderDTO {
   totalCents: number;
   items: OrderItemDTO[];
   timeline: OrderTimelineEvent[];
+  createdAt: string;
+}
+
+export interface AdminOrderDTO extends OrderDTO {
+  id: number;
+  customerName: string;
+  customerEmail: string;
+  customerAccountType: AccountType;
+}
+
+export interface AdminUserDTO {
+  id: number;
+  email: string;
+  name: string;
+  campusId: string;
+  accountType: AccountType;
+  suspended: boolean;
   createdAt: string;
 }
 
